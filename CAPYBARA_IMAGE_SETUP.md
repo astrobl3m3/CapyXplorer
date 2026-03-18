@@ -1,22 +1,28 @@
-# Capybara Image Integration
+# 🎨 Quick Image Setup
 
-## ⚠️ ACTION REQUIRED
-**You need to manually save the capybara image you provided as a PNG file.**
+## 2 Steps to Complete Integration
 
-### Steps to Complete Setup:
-1. Save the capybara explorer duo image (with torch) as: `/workspaces/spark-template/src/assets/images/capybara-explorer.png`
-2. Update the import in `src/lib/assets.ts`:
-   ```typescript
-   // Change this line:
-   import capybaraExplorer from '@/assets/images/capybara-explorer.svg'
-   
-   // To this:
-   import capybaraExplorer from '@/assets/images/capybara-explorer.png'
-   ```
-3. The image will automatically appear throughout the app
+### Step 1: Save Your Image
+Save your capybara explorer image as:
+```
+/workspaces/spark-template/src/assets/images/capybara-explorer.png
+```
 
-## Current Status
-⚠️ **Pending Manual Step** - Currently using SVG placeholder. Replace with your PNG image following steps above.
+### Step 2: Update Import
+Change line 1 in `src/lib/assets.ts`:
+```typescript
+// FROM:
+import capybaraExplorer from '@/assets/images/capybara-explorer.svg'
+
+// TO:
+import capybaraExplorer from '@/assets/images/capybara-explorer.png'
+```
+
+Done! 🎉
+
+---
+
+📖 **See `IMAGE_INTEGRATION_COMPLETE.md` for full details** on theme integration, usage locations, and visual effects.
 
 ## Image Location
 The capybara explorer image should be saved to:
