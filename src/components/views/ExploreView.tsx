@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Labyrinth } from '@/lib/types'
 import { Play, Clock, TrendUp, Flame } from '@phosphor-icons/react'
+import { capybaraExplorer } from '@/lib/assets'
 
 interface ExploreViewProps {
   onPlayLabyrinth: (labyrinth: Labyrinth) => void
@@ -26,7 +27,7 @@ export function ExploreView({ onPlayLabyrinth }: ExploreViewProps) {
           <Card className="p-12 text-center border-2 border-accent/30 bg-card/90 backdrop-blur stone-texture">
             <div className="w-40 h-40 mx-auto mb-6 rounded-xl overflow-hidden border-4 border-accent/50 shadow-[0_0_20px_rgba(212,164,74,0.4)]">
               <img 
-                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='50%25'%3E%3Cstop offset='0%25' style='stop-color:%23b47a3a;stop-opacity:0.3' /%3E%3Cstop offset='100%25' style='stop-color:%231a1410;stop-opacity:1' /%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23bg)' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='50' text-anchor='middle' dominant-baseline='middle'%3E🦫%3C/text%3E%3C/svg%3E"
+                src={capybaraExplorer}
                 alt="No labyrinths"
                 className="w-full h-full object-cover"
               />

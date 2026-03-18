@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Compass, Plus, Trophy, Flame } from '@phosphor-icons/react'
+import { capybaraExplorer } from '@/lib/assets'
 
 interface HomeViewProps {
   onNavigate: (view: string) => void
@@ -15,7 +16,7 @@ export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
           <div className="inline-block mb-8 relative">
             <div className="w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden torch-glow border-4 border-accent/50 shadow-2xl bg-gradient-to-br from-background/80 to-card/80 backdrop-blur-sm">
               <img 
-                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='50%25'%3E%3Cstop offset='0%25' style='stop-color:%23b47a3a;stop-opacity:0.3' /%3E%3Cstop offset='100%25' style='stop-color:%231a1410;stop-opacity:1' /%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23bg)' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='50' text-anchor='middle' dominant-baseline='middle'%3E🦫%3C/text%3E%3C/svg%3E"
+                src={capybaraExplorer}
                 alt="Capybara Explorers"
                 className="w-full h-full object-cover tile-grid"
               />
@@ -40,7 +41,7 @@ export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
             <CardHeader className="relative">
               <div className="absolute top-2 right-2 opacity-20 group-hover:opacity-30 transition-opacity">
                 <img 
-                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' dominant-baseline='middle' opacity='0.3'%3E🦫%3C/text%3E%3C/svg%3E"
+                  src={capybaraExplorer}
                   alt=""
                   className="w-16 h-16"
                 />
@@ -66,7 +67,7 @@ export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
             <CardHeader className="relative">
               <div className="absolute top-2 right-2 opacity-20 group-hover:opacity-30 transition-opacity">
                 <img 
-                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' dominant-baseline='middle' opacity='0.3'%3E🦫%3C/text%3E%3C/svg%3E"
+                  src={capybaraExplorer}
                   alt=""
                   className="w-16 h-16"
                 />
@@ -88,7 +89,7 @@ export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
             <CardHeader className="relative">
               <div className="absolute top-2 right-2 opacity-20 group-hover:opacity-30 transition-opacity">
                 <img 
-                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' dominant-baseline='middle' opacity='0.3'%3E🦫%3C/text%3E%3C/svg%3E"
+                  src={capybaraExplorer}
                   alt=""
                   className="w-16 h-16"
                 />
