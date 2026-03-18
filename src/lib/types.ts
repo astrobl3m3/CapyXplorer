@@ -15,6 +15,12 @@ export enum TileType {
   LOCKED_DOOR = 'locked_door',
   PUSH_BLOCK = 'push_block',
   ONE_WAY_DOOR = 'one_way_door',
+  TELEPORTER = 'teleporter',
+  MOVING_PLATFORM = 'moving_platform',
+  SPEED_BOOST = 'speed_boost',
+  SHIELD = 'shield',
+  TIME_FREEZE = 'time_freeze',
+  CHECKPOINT = 'checkpoint',
 }
 
 export interface Tile {
@@ -26,6 +32,10 @@ export interface Tile {
     patrolPath?: { x: number; y: number }[]
     keyId?: string
     doorId?: string
+    teleporterId?: string
+    teleportTo?: { x: number; y: number }
+    platformPath?: { x: number; y: number }[]
+    platformSpeed?: number
   }
 }
 
@@ -91,6 +101,16 @@ export interface GameState {
   hasKeys: Set<string>
   gameOver: boolean
   won: boolean
+  powerUps: {
+    speedBoostActive: boolean
+    speedBoostEnd: number
+    shieldActive: boolean
+    shieldEnd: number
+    timeFreezeActive: boolean
+    timeFreezeEnd: number
+  }
+  lastCheckpoint: { x: number; y: number } | null
+  collectedPowerUps: Set<string>
 }
 
 export const GRID_SIZE = 32
@@ -114,6 +134,12 @@ export const TILE_COLORS: Record<TileType, string> = {
   [TileType.LOCKED_DOOR]: '#B8860B',
   [TileType.PUSH_BLOCK]: '#696969',
   [TileType.ONE_WAY_DOOR]: '#4682B4',
+  [TileType.TELEPORTER]: '#9370DB',
+  [TileType.MOVING_PLATFORM]: '#708090',
+  [TileType.SPEED_BOOST]: '#00CED1',
+  [TileType.SHIELD]: '#48D1CC',
+  [TileType.TIME_FREEZE]: '#ADD8E6',
+  [TileType.CHECKPOINT]: '#32CD32',
 }
 
 export const TILE_LABELS: Record<TileType, string> = {
@@ -133,6 +159,12 @@ export const TILE_LABELS: Record<TileType, string> = {
   [TileType.LOCKED_DOOR]: 'Locked Door',
   [TileType.PUSH_BLOCK]: 'Push Block',
   [TileType.ONE_WAY_DOOR]: 'One-Way Door',
+  [TileType.TELEPORTER]: 'Teleporter',
+  [TileType.MOVING_PLATFORM]: 'Moving Platform',
+  [TileType.SPEED_BOOST]: 'Speed Boost',
+  [TileType.SHIELD]: 'Shield',
+  [TileType.TIME_FREEZE]: 'Time Freeze',
+  [TileType.CHECKPOINT]: 'Checkpoint',
 }
 
 export const DIFFICULTY_COLORS = {

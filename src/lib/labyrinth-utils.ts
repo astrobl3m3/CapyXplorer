@@ -24,6 +24,12 @@ export function isWalkable(tile: Tile | undefined, hasKeys: Set<string> = new Se
     TileType.ICE,
     TileType.CRUMBLE,
     TileType.ONE_WAY_DOOR,
+    TileType.TELEPORTER,
+    TileType.MOVING_PLATFORM,
+    TileType.SPEED_BOOST,
+    TileType.SHIELD,
+    TileType.TIME_FREEZE,
+    TileType.CHECKPOINT,
   ]
   
   if (walkableTypes.includes(tile.type)) return true

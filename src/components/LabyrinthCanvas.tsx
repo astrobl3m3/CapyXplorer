@@ -75,6 +75,54 @@ export function LabyrinthCanvas({
             ctx.textBaseline = 'middle'
             ctx.fillText('👾', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
           }
+          
+          if (tile.type === TileType.TELEPORTER) {
+            ctx.fillStyle = '#FFF'
+            ctx.font = '16px Arial'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('🌀', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+          }
+          
+          if (tile.type === TileType.MOVING_PLATFORM) {
+            ctx.fillStyle = '#000'
+            ctx.font = '14px Arial'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('⬌', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+          }
+          
+          if (tile.type === TileType.SPEED_BOOST) {
+            ctx.fillStyle = '#FFF'
+            ctx.font = '16px Arial'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('⚡', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+          }
+          
+          if (tile.type === TileType.SHIELD) {
+            ctx.fillStyle = '#FFF'
+            ctx.font = '16px Arial'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('🛡️', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+          }
+          
+          if (tile.type === TileType.TIME_FREEZE) {
+            ctx.fillStyle = '#000'
+            ctx.font = '16px Arial'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('⏸️', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+          }
+          
+          if (tile.type === TileType.CHECKPOINT) {
+            ctx.fillStyle = '#FFF'
+            ctx.font = '16px Arial'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.fillText('🚩', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+          }
         }
         
         if (showGrid) {

@@ -25,6 +25,12 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
   const [gameOver, setGameOver] = useState(false)
   const [won, setWon] = useState(false)
   const [, setRuns] = useKV<RunRecord[]>('runs', [])
+  const [hasKeys, setHasKeys] = useState<Set<string>>(new Set())
+  const [collectedPowerUps, setCollectedPowerUps] = useState<Set<string>>(new Set())
+  const [speedBoostActive, setSpeedBoostActive] = useState(false)
+  const [shieldActive, setShieldActive] = useState(false)
+  const [timeFreezeActive, setTimeFreezeActive] = useState(false)
+  const [lastCheckpoint, setLastCheckpoint] = useState<{ x: number; y: number } | null>(null)
   
   useEffect(() => {
     const startTile = labyrinth.tiles.find(t => t.type === TileType.START)
@@ -68,13 +74,61 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
     setPlayerY(newY)
     setVisitedTiles(prev => new Set([...prev, tileKey]))
     
+    if (tile.type === TileType.KEY && tile.metadata?.keyId) {
+      setHasKeys(prev => new Set([...prev, tile.metadata!.keyId!]))
+      toast.success('Key collected!')
+    }
+    
+    if (tile.type === TileType.TELEPORTER && tile.metadata?.teleportTo) {
+      const dest = tile.metadata.teleportTo
+      setPlayerX(dest.x)
+      setPlayerY(dest.y)
+      setVisitedTiles(prev => new Set([...prev, getTileKey(dest.x, dest.y)]))
+      toast.info('Teleported!')
+    }
+    
+    if (tile.type === TileType.SPEED_BOOST) {
+      const powerUpKey = `speedboost_${tileKey}`
+      if (!collectedPowerUps.has(powerUpKey)) {
+        setCollectedPowerUps(prev => new Set([...prev, powerUpKey]))
+        setSpeedBoostActive(true)
+        setTimeout(() => setSpeedBoostActive(false), 5000)
+        toast.success('Speed boost activated! (5 seconds)')
+      }
+    }
+    
+    if (tile.type === TileType.SHIELD) {
+      const powerUpKey = `shield_${tileKey}`
+      if (!collectedPowerUps.has(powerUpKey)) {
+        setCollectedPowerUps(prev => new Set([...prev, powerUpKey]))
+        setShieldActive(true)
+        setTimeout(() => setShieldActive(false), 10000)
+        toast.success('Shield activated! (10 seconds)')
+      }
+    }
+    
+    if (tile.type === TileType.TIME_FREEZE) {
+      const powerUpKey = `timefreeze_${tileKey}`
+      if (!collectedPowerUps.has(powerUpKey)) {
+        setCollectedPowerUps(prev => new Set([...prev, powerUpKey]))
+        setTimeFreezeActive(true)
+        setTimeout(() => setTimeFreezeActive(false), 3000)
+        toast.success('Time frozen! (3 seconds)')
+      }
+    }
+    
+    if (tile.type === TileType.CHECKPOINT) {
+      setLastCheckpoint({ x: newX, y: newY })
+      toast.info('Checkpoint reached!')
+    }
+    
     if (tile.type === TileType.EXIT) {
       setIsRunning(false)
       setGameOver(true)
       setWon(true)
       handleSaveRun(true)
     }
-  }, [playerX, playerY, gameOver, isRunning, startTime, labyrinth, visitedTiles])
+  }, [playerX, playerY, gameOver, isRunning, startTime, labyrinth, visitedTiles, collectedPowerUps, hasKeys])
   
   const handleSaveRun = async (completed: boolean) => {
     try {
@@ -167,6 +221,29 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
                 {stepBacks}
               </div>
             </div>
+            
+            {(speedBoostActive || shieldActive || timeFreezeActive) && (
+              <div className="pt-4 border-t">
+                <div className="text-sm text-muted-foreground mb-2">Active Power-ups</div>
+                <div className="space-y-1">
+                  {speedBoostActive && (
+                    <div className="text-xs flex items-center gap-1">
+                      <span>⚡</span> Speed Boost
+                    </div>
+                  )}
+                  {shieldActive && (
+                    <div className="text-xs flex items-center gap-1">
+                      <span>🛡️</span> Shield
+                    </div>
+                  )}
+                  {timeFreezeActive && (
+                    <div className="text-xs flex items-center gap-1">
+                      <span>⏸️</span> Time Freeze
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             
             <div className="pt-4 border-t">
               <div className="text-sm text-muted-foreground mb-2">Controls</div>
