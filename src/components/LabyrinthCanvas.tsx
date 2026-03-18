@@ -134,11 +134,29 @@ export function LabyrinthCanvas({
     }
     
     if (playerX !== undefined && playerY !== undefined) {
-      ctx.fillStyle = '#FFF'
-      ctx.font = '20px Arial'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillText('🦫', playerX * TILE_SIZE + TILE_SIZE/2, playerY * TILE_SIZE + TILE_SIZE/2)
+      const px = playerX * TILE_SIZE
+      const py = playerY * TILE_SIZE
+      
+      ctx.fillStyle = '#b47a3a'
+      ctx.fillRect(px + 8, py + 8, 16, 16)
+      
+      ctx.fillStyle = '#8b5a2a'
+      ctx.fillRect(px + 6, py + 10, 4, 6)
+      ctx.fillRect(px + 22, py + 10, 4, 6)
+      ctx.fillRect(px + 6, py + 20, 4, 6)
+      ctx.fillRect(px + 22, py + 20, 4, 6)
+      
+      ctx.fillStyle = '#2a1a0a'
+      ctx.fillRect(px + 11, py + 13, 2, 2)
+      ctx.fillRect(px + 19, py + 13, 2, 2)
+      
+      ctx.fillStyle = '#d4a44a'
+      ctx.fillRect(px + 10, py + 6, 12, 4)
+      ctx.fillRect(px + 9, py + 7, 2, 2)
+      ctx.fillRect(px + 21, py + 7, 2, 2)
+      
+      ctx.fillStyle = '#8b6f3f'
+      ctx.fillRect(px + 12, py + 4, 8, 3)
     }
   }, [tiles, playerX, playerY, highlightedTiles, showGrid])
   

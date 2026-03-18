@@ -276,10 +276,19 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         <Dialog open={gameOver} onOpenChange={setGameOver}>
           <DialogContent className="border-2 border-accent/50 bg-card/95 backdrop-blur-xl stone-texture">
             <DialogHeader>
-              <DialogTitle className="text-2xl text-accent">
+              <div className="flex justify-center mb-4">
+                <div className="w-24 h-24 rounded-xl overflow-hidden border-4 border-accent/50 shadow-[0_0_20px_rgba(212,164,74,0.4)]">
+                  <img 
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='50%25'%3E%3Cstop offset='0%25' style='stop-color:%23b47a3a;stop-opacity:0.3' /%3E%3Cstop offset='100%25' style='stop-color:%231a1410;stop-opacity:1' /%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23bg)' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='50' text-anchor='middle' dominant-baseline='middle'%3E🦫%3C/text%3E%3C/svg%3E"
+                    alt={won ? 'Victory!' : 'Try Again'}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+              <DialogTitle className="text-2xl text-accent text-center">
                 {won ? '🎉 Congratulations!' : 'Game Over'}
               </DialogTitle>
-              <DialogDescription className="text-foreground/80">
+              <DialogDescription className="text-foreground/80 text-center">
                 {won ? 'You completed the labyrinth!' : 'Better luck next time!'}
               </DialogDescription>
             </DialogHeader>

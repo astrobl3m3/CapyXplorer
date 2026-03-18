@@ -11,9 +11,15 @@ export function ProfileView() {
         </div>
         
         <Card className="p-12 text-center border-2 border-accent/30 bg-card/90 backdrop-blur stone-texture">
-          <div className="relative inline-block mb-4">
-            <UserCircle size={64} className="text-accent" weight="fill" />
-            <Flame size={24} className="absolute -top-2 -right-2 text-accent animate-pulse" weight="fill" />
+          <div className="relative inline-block mb-6">
+            <div className="w-32 h-32 rounded-xl overflow-hidden border-4 border-accent/50 shadow-[0_0_20px_rgba(212,164,74,0.4)]">
+              <img 
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='50%25'%3E%3Cstop offset='0%25' style='stop-color:%23b47a3a;stop-opacity:0.3' /%3E%3Cstop offset='100%25' style='stop-color:%231a1410;stop-opacity:1' /%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23bg)' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='50' text-anchor='middle' dominant-baseline='middle'%3E🦫%3C/text%3E%3C/svg%3E"
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <Flame size={32} className="absolute -top-3 -right-3 text-accent animate-pulse drop-shadow-[0_0_20px_rgba(212,164,74,0.8)]" weight="fill" />
           </div>
           <h2 className="text-2xl font-bold mb-2 text-accent">Coming Soon</h2>
           <p className="text-foreground/70">

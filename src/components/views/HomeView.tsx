@@ -13,27 +13,38 @@ export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
       <div className="container mx-auto px-4 py-16">
         <div className="text-center mb-16">
           <div className="inline-block mb-8 relative">
-            <div className="w-40 h-40 bg-gradient-to-br from-primary via-accent to-primary rounded-xl flex items-center justify-center torch-glow border-4 border-accent/50">
-              <span className="text-8xl">🦫</span>
+            <div className="w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden torch-glow border-4 border-accent/50 shadow-2xl bg-gradient-to-br from-background/80 to-card/80 backdrop-blur-sm">
+              <img 
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='50%25'%3E%3Cstop offset='0%25' style='stop-color:%23b47a3a;stop-opacity:0.3' /%3E%3Cstop offset='100%25' style='stop-color:%231a1410;stop-opacity:1' /%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='url(%23bg)' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='50' text-anchor='middle' dominant-baseline='middle'%3E🦫%3C/text%3E%3C/svg%3E"
+                alt="Capybara Explorers"
+                className="w-full h-full object-cover tile-grid"
+              />
             </div>
-            <div className="absolute -top-4 -left-4">
-              <Flame size={32} className="text-accent animate-bounce" weight="fill" />
+            <div className="absolute -top-6 -left-6 animate-bounce">
+              <Flame size={40} className="text-accent drop-shadow-[0_0_20px_rgba(212,164,74,0.8)]" weight="fill" />
             </div>
-            <div className="absolute -top-4 -right-4">
-              <Flame size={32} className="text-accent animate-bounce" weight="fill" style={{ animationDelay: '0.5s' }} />
+            <div className="absolute -top-6 -right-6 animate-bounce" style={{ animationDelay: '0.5s' }}>
+              <Flame size={40} className="text-accent drop-shadow-[0_0_20px_rgba(212,164,74,0.8)]" weight="fill" />
             </div>
           </div>
-          <h1 className="text-4xl md:text-5xl text-accent mb-6 leading-tight drop-shadow-[0_0_15px_rgba(212,164,74,0.5)]">
+          <h1 className="text-4xl md:text-6xl text-accent mb-6 leading-tight drop-shadow-[0_0_20px_rgba(212,164,74,0.6)]">
             Capybara<br />Cartographer
           </h1>
-          <p className="text-lg text-foreground/90 max-w-2xl mx-auto font-medium">
+          <p className="text-lg md:text-xl text-foreground/90 max-w-2xl mx-auto font-medium leading-relaxed">
             Build pixel-art labyrinths in the depths. Share them with explorers. Compete for the fastest escape times.
           </p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-12">
-          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture">
-            <CardHeader>
+          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture overflow-hidden group">
+            <CardHeader className="relative">
+              <div className="absolute top-2 right-2 opacity-20 group-hover:opacity-30 transition-opacity">
+                <img 
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' dominant-baseline='middle' opacity='0.3'%3E🦫%3C/text%3E%3C/svg%3E"
+                  alt=""
+                  className="w-16 h-16"
+                />
+              </div>
               <div className="w-12 h-12 bg-accent rounded-lg mb-3 flex items-center justify-center shadow-[0_0_20px_rgba(212,164,74,0.4)]">
                 <Plus size={28} className="text-accent-foreground" weight="bold" />
               </div>
@@ -51,8 +62,15 @@ export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
             </CardContent>
           </Card>
           
-          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture">
-            <CardHeader>
+          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture overflow-hidden group">
+            <CardHeader className="relative">
+              <div className="absolute top-2 right-2 opacity-20 group-hover:opacity-30 transition-opacity">
+                <img 
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' dominant-baseline='middle' opacity='0.3'%3E🦫%3C/text%3E%3C/svg%3E"
+                  alt=""
+                  className="w-16 h-16"
+                />
+              </div>
               <div className="w-12 h-12 bg-primary rounded-lg mb-3 flex items-center justify-center shadow-[0_0_20px_rgba(180,122,58,0.3)]">
                 <Compass size={28} className="text-primary-foreground" weight="bold" />
               </div>
@@ -66,8 +84,15 @@ export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
             </CardContent>
           </Card>
           
-          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture">
-            <CardHeader>
+          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture overflow-hidden group">
+            <CardHeader className="relative">
+              <div className="absolute top-2 right-2 opacity-20 group-hover:opacity-30 transition-opacity">
+                <img 
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='55' font-size='40' text-anchor='middle' dominant-baseline='middle' opacity='0.3'%3E🦫%3C/text%3E%3C/svg%3E"
+                  alt=""
+                  className="w-16 h-16"
+                />
+              </div>
               <div className="w-12 h-12 bg-accent rounded-lg mb-3 flex items-center justify-center shadow-[0_0_20px_rgba(212,164,74,0.4)]">
                 <Trophy size={28} className="text-accent-foreground" weight="fill" />
               </div>

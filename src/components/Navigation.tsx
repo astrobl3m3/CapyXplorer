@@ -28,12 +28,16 @@ export function Navigation({ currentView, onViewChange }: NavigationProps) {
         <div className="flex items-center justify-between">
           <button 
             onClick={() => onViewChange('home')}
-            className="flex items-center gap-3 hover:opacity-80 transition-opacity group"
+            className="flex items-center gap-3 hover:opacity-90 transition-all group"
           >
-            <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(212,164,74,0.3)] group-hover:shadow-[0_0_25px_rgba(212,164,74,0.5)] transition-all">
-              <span className="text-2xl">🦫</span>
+            <div className="w-12 h-12 rounded-lg overflow-hidden shadow-[0_0_15px_rgba(212,164,74,0.3)] group-hover:shadow-[0_0_25px_rgba(212,164,74,0.5)] transition-all border-2 border-accent/40 group-hover:border-accent/60">
+              <img 
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23d4a44a' width='100' height='100'/%3E%3Ctext x='50' y='50' font-size='60' text-anchor='middle' dominant-baseline='middle'%3E🦫%3C/text%3E%3C/svg%3E"
+                alt="Capybara Cartographer"
+                className="w-full h-full object-cover"
+              />
             </div>
-            <h1 className="text-lg text-accent hidden sm:block drop-shadow-[0_0_10px_rgba(212,164,74,0.3)]">
+            <h1 className="text-lg text-accent hidden sm:block drop-shadow-[0_0_10px_rgba(212,164,74,0.3)] font-semibold">
               Capybara Cartographer
             </h1>
           </button>
