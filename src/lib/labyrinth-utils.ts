@@ -170,6 +170,93 @@ export function createEmptyGrid(): Tile[] {
   return tiles
 }
 
+export function generateRandomLabyrinth(): Tile[] {
+  const tiles = createEmptyGrid()
+  
+  const maze: ('wall' | 'path')[][] = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill('wall'))
+  
+  function carvePath(x: number, y: number) {
+    maze[y][x] = 'path'
+    
+    const directions = [
+      { dx: 0, dy: -2 },
+      { dx: 2, dy: 0 },
+      { dx: 0, dy: 2 },
+      { dx: -2, dy: 0 },
+    ].sort(() => Math.random() - 0.5)
+    
+    for (const dir of directions) {
+      const nx = x + dir.dx
+      const ny = y + dir.dy
+      
+      if (nx > 0 && nx < GRID_SIZE - 1 && ny > 0 && ny < GRID_SIZE - 1 && maze[ny][nx] === 'wall') {
+        maze[y + dir.dy / 2][x + dir.dx / 2] = 'path'
+        carvePath(nx, ny)
+      }
+    }
+  }
+  
+  const startX = Math.floor(Math.random() * (GRID_SIZE / 2 - 2)) * 2 + 1
+  const startY = Math.floor(Math.random() * (GRID_SIZE / 2 - 2)) * 2 + 1
+  carvePath(startX, startY)
+  
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const index = y * GRID_SIZE + x
+      tiles[index] = {
+        type: maze[y][x] === 'wall' ? TileType.WALL : TileType.PATH,
+        x,
+        y
+      }
+    }
+  }
+  
+  const pathTiles = tiles.filter(t => t.type === TileType.PATH)
+  
+  if (pathTiles.length > 0) {
+    const startIndex = Math.floor(Math.random() * Math.min(20, pathTiles.length))
+    const startTile = pathTiles[startIndex]
+    const tileIndex = tiles.findIndex(t => t.x === startTile.x && t.y === startTile.y)
+    tiles[tileIndex] = { type: TileType.START, x: startTile.x, y: startTile.y }
+    
+    let exitTile = pathTiles[pathTiles.length - 1 - Math.floor(Math.random() * Math.min(20, pathTiles.length))]
+    if (exitTile.x === startTile.x && exitTile.y === startTile.y) {
+      exitTile = pathTiles[Math.floor(pathTiles.length / 2)]
+    }
+    const exitIndex = tiles.findIndex(t => t.x === exitTile.x && t.y === exitTile.y)
+    tiles[exitIndex] = { type: TileType.EXIT, x: exitTile.x, y: exitTile.y }
+    
+    const availablePathTiles = pathTiles.filter(t => 
+      (t.x !== startTile.x || t.y !== startTile.y) && 
+      (t.x !== exitTile.x || t.y !== exitTile.y)
+    )
+    
+    const numTraps = Math.floor(availablePathTiles.length * 0.05)
+    const trapTypes = [TileType.SPIKE, TileType.ICE, TileType.CRUMBLE]
+    for (let i = 0; i < numTraps && i < availablePathTiles.length; i++) {
+      const randomPath = availablePathTiles[Math.floor(Math.random() * availablePathTiles.length)]
+      const trapType = trapTypes[Math.floor(Math.random() * trapTypes.length)]
+      const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
+      if (idx !== -1) {
+        tiles[idx] = { type: trapType, x: randomPath.x, y: randomPath.y }
+      }
+    }
+    
+    const numPowerUps = Math.floor(availablePathTiles.length * 0.03)
+    const powerUpTypes = [TileType.SPEED_BOOST, TileType.SHIELD, TileType.CHECKPOINT]
+    for (let i = 0; i < numPowerUps; i++) {
+      const randomPath = availablePathTiles[Math.floor(Math.random() * availablePathTiles.length)]
+      const powerUpType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)]
+      const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
+      if (idx !== -1 && tiles[idx].type === TileType.PATH) {
+        tiles[idx] = { type: powerUpType, x: randomPath.x, y: randomPath.y }
+      }
+    }
+  }
+  
+  return tiles
+}
+
 export function calculateLabyrinthStats(runs: any[]): {
   plays: number
   completions: number

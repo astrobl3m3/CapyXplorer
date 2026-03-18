@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -10,25 +10,55 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { LabyrinthCanvas } from '@/components/LabyrinthCanvas'
 import { TileType, Tile, TILE_LABELS, Labyrinth } from '@/lib/types'
-import { createEmptyGrid, getTileAt, validateLabyrinthSolvability, generateLabyrinthId } from '@/lib/labyrinth-utils'
-import { Play, CheckCircle, CloudArrowUp, Trash, ArrowLeft } from '@phosphor-icons/react'
+import { createEmptyGrid, getTileAt, validateLabyrinthSolvability, generateLabyrinthId, generateRandomLabyrinth } from '@/lib/labyrinth-utils'
+import { Play, CheckCircle, CloudArrowUp, Trash, ArrowLeft, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface CreatorStudioViewProps {
   onBack: () => void
+  editingLabyrinth?: Labyrinth
 }
 
-export function CreatorStudioView({ onBack }: CreatorStudioViewProps) {
-  const [tiles, setTiles] = useState<Tile[]>(createEmptyGrid())
+export function CreatorStudioView({ onBack, editingLabyrinth }: CreatorStudioViewProps) {
+  const [tiles, setTiles] = useState<Tile[]>(() => {
+    if (editingLabyrinth) {
+      const grid = createEmptyGrid()
+      editingLabyrinth.tiles.forEach(tile => {
+        const index = tile.y * editingLabyrinth.gridSize + tile.x
+        if (index >= 0 && index < grid.length) {
+          grid[index] = tile
+        }
+      })
+      return grid
+    }
+    return createEmptyGrid()
+  })
   const [selectedTile, setSelectedTile] = useState<TileType>(TileType.WALL)
   const [currentTab, setCurrentTab] = useState('paint')
   const [showPublishDialog, setShowPublishDialog] = useState(false)
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard' | 'expert'>('medium')
-  const [tags, setTags] = useState<string[]>([])
+  const [title, setTitle] = useState(editingLabyrinth?.title || '')
+  const [description, setDescription] = useState(editingLabyrinth?.description || '')
+  const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard' | 'expert'>(editingLabyrinth?.difficulty || 'medium')
+  const [tags, setTags] = useState<string[]>(editingLabyrinth?.tags || [])
   const [labyrinths, setLabyrinths] = useKV<Labyrinth[]>('labyrinths', [])
   const [validationResult, setValidationResult] = useState<any>(null)
+  
+  useEffect(() => {
+    if (editingLabyrinth) {
+      const grid = createEmptyGrid()
+      editingLabyrinth.tiles.forEach(tile => {
+        const index = tile.y * editingLabyrinth.gridSize + tile.x
+        if (index >= 0 && index < grid.length) {
+          grid[index] = tile
+        }
+      })
+      setTiles(grid)
+      setTitle(editingLabyrinth.title)
+      setDescription(editingLabyrinth.description)
+      setDifficulty(editingLabyrinth.difficulty)
+      setTags(editingLabyrinth.tags)
+    }
+  }, [editingLabyrinth])
   
   const handleTileClick = (x: number, y: number) => {
     if (currentTab !== 'paint') return
@@ -80,38 +110,70 @@ export function CreatorStudioView({ onBack }: CreatorStudioViewProps) {
         return
       }
       
-      const newLabyrinth: Labyrinth = {
-        id: generateLabyrinthId(),
-        title,
-        description,
-        creatorId: String(user.id),
-        creatorName: user.login,
-        tiles: tiles.filter(t => t.type !== TileType.EMPTY),
-        gridSize: 32,
-        tags,
-        difficulty,
-        version: 1,
-        published: true,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
+      if (editingLabyrinth) {
+        const updatedLabyrinth: Labyrinth = {
+          ...editingLabyrinth,
+          title,
+          description,
+          tiles: tiles.filter(t => t.type !== TileType.EMPTY),
+          tags,
+          difficulty,
+          updatedAt: Date.now(),
+          version: editingLabyrinth.version + 1,
+        }
+        
+        setLabyrinths((currentLabyrinths) => 
+          (currentLabyrinths || []).map(lab => 
+            lab.id === editingLabyrinth.id ? updatedLabyrinth : lab
+          )
+        )
+        
+        toast.success('Labyrinth updated!', {
+          description: 'Your changes have been saved.'
+        })
+      } else {
+        const newLabyrinth: Labyrinth = {
+          id: generateLabyrinthId(),
+          title,
+          description,
+          creatorId: String(user.id),
+          creatorName: user.login,
+          tiles: tiles.filter(t => t.type !== TileType.EMPTY),
+          gridSize: 32,
+          tags,
+          difficulty,
+          version: 1,
+          published: true,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        }
+        
+        setLabyrinths((currentLabyrinths) => [...(currentLabyrinths || []), newLabyrinth])
+        
+        toast.success('Labyrinth published!', {
+          description: 'Your creation is now available for explorers.'
+        })
       }
-      
-      setLabyrinths((currentLabyrinths) => [...(currentLabyrinths || []), newLabyrinth])
-      
-      toast.success('Labyrinth published!', {
-        description: 'Your creation is now available for explorers.'
-      })
       
       setShowPublishDialog(false)
       setTitle('')
       setDescription('')
       setTags([])
       setTiles(createEmptyGrid())
+      onBack()
     } catch (e) {
       toast.error('Failed to publish', {
         description: 'You must be signed in to publish labyrinths'
       })
     }
+  }
+  
+  const handleGenerateRandom = () => {
+    const randomTiles = generateRandomLabyrinth()
+    setTiles(randomTiles)
+    toast.success('Random labyrinth generated!', {
+      description: 'Customize the map to make it your own.'
+    })
   }
   
   const tileTypes = Object.values(TileType)
@@ -124,10 +186,19 @@ export function CreatorStudioView({ onBack }: CreatorStudioViewProps) {
             <Button variant="ghost" onClick={onBack} className="mb-2 text-foreground/80 hover:text-foreground hover:bg-muted">
               <ArrowLeft className="mr-2" /> Back
             </Button>
-            <h1 className="text-3xl text-accent drop-shadow-[0_0_15px_rgba(212,164,74,0.5)]">Creator Studio</h1>
+            <h1 className="text-3xl text-accent drop-shadow-[0_0_15px_rgba(212,164,74,0.5)]">
+              {editingLabyrinth ? 'Edit Labyrinth' : 'Creator Studio'}
+            </h1>
             <p className="text-foreground/80">Design your pixel-art labyrinth</p>
           </div>
           <div className="flex gap-2">
+            <Button
+              onClick={handleGenerateRandom}
+              variant="outline"
+              className="border-2 border-accent/50 text-accent hover:bg-accent/20 hover:border-accent shadow-[0_0_10px_rgba(212,164,74,0.2)] hover:shadow-[0_0_20px_rgba(212,164,74,0.4)]"
+            >
+              <Sparkle className="mr-2" weight="fill" /> Random Map
+            </Button>
             <Button
               onClick={() => setTiles(createEmptyGrid())}
               variant="outline"
@@ -269,7 +340,7 @@ export function CreatorStudioView({ onBack }: CreatorStudioViewProps) {
                     className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-[0_0_20px_rgba(212,164,74,0.4)] hover:shadow-[0_0_30px_rgba(212,164,74,0.6)] transition-all"
                     size="lg"
                   >
-                    <CloudArrowUp className="mr-2" weight="fill" /> Publish Labyrinth
+                    <CloudArrowUp className="mr-2" weight="fill" /> {editingLabyrinth ? 'Update Labyrinth' : 'Publish Labyrinth'}
                   </Button>
                 </Card>
               </TabsContent>

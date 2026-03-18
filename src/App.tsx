@@ -12,6 +12,7 @@ import { Labyrinth } from './lib/types'
 function App() {
   const [currentView, setCurrentView] = useState('home')
   const [selectedLabyrinth, setSelectedLabyrinth] = useState<Labyrinth | null>(null)
+  const [editingLabyrinth, setEditingLabyrinth] = useState<Labyrinth | null>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   
   useEffect(() => {
@@ -29,11 +30,19 @@ function App() {
   const handleViewChange = (view: string) => {
     setCurrentView(view)
     setSelectedLabyrinth(null)
+    if (view !== 'create') {
+      setEditingLabyrinth(null)
+    }
   }
   
   const handlePlayLabyrinth = (labyrinth: Labyrinth) => {
     setSelectedLabyrinth(labyrinth)
     setCurrentView('gameplay')
+  }
+  
+  const handleEditLabyrinth = (labyrinth: Labyrinth) => {
+    setEditingLabyrinth(labyrinth)
+    setCurrentView('create')
   }
   
   return (
@@ -48,7 +57,10 @@ function App() {
       )}
       
       {currentView === 'create' && (
-        <CreatorStudioView onBack={() => handleViewChange('home')} />
+        <CreatorStudioView 
+          onBack={() => handleViewChange('home')} 
+          editingLabyrinth={editingLabyrinth || undefined}
+        />
       )}
       
       {currentView === 'explore' && (
@@ -64,7 +76,9 @@ function App() {
       
       {currentView === 'leaderboards' && <LeaderboardsView />}
       
-      {currentView === 'profile' && <ProfileView />}
+      {currentView === 'profile' && (
+        <ProfileView onEditLabyrinth={handleEditLabyrinth} />
+      )}
       
       <Toaster richColors theme="dark" />
     </div>
