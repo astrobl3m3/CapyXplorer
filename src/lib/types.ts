@@ -118,28 +118,28 @@ export const TILE_SIZE = 32
 export const CANVAS_SIZE = GRID_SIZE * TILE_SIZE
 
 export const TILE_COLORS: Record<TileType, string> = {
-  [TileType.EMPTY]: '#F5F5DC',
-  [TileType.WALL]: '#654321',
-  [TileType.PATH]: '#DEB887',
-  [TileType.START]: '#90EE90',
-  [TileType.EXIT]: '#FFD700',
-  [TileType.SPIKE]: '#DC143C',
-  [TileType.PIT]: '#2F4F4F',
-  [TileType.DART]: '#FF4500',
-  [TileType.ICE]: '#87CEEB',
-  [TileType.CRUMBLE]: '#CD853F',
-  [TileType.MONSTER_STATIONARY]: '#8B008B',
-  [TileType.MONSTER_PATROL]: '#9932CC',
-  [TileType.KEY]: '#FFD700',
-  [TileType.LOCKED_DOOR]: '#B8860B',
-  [TileType.PUSH_BLOCK]: '#696969',
-  [TileType.ONE_WAY_DOOR]: '#4682B4',
-  [TileType.TELEPORTER]: '#9370DB',
-  [TileType.MOVING_PLATFORM]: '#708090',
-  [TileType.SPEED_BOOST]: '#00CED1',
-  [TileType.SHIELD]: '#48D1CC',
-  [TileType.TIME_FREEZE]: '#ADD8E6',
-  [TileType.CHECKPOINT]: '#32CD32',
+  [TileType.EMPTY]: '#1a1410',
+  [TileType.WALL]: '#4a3425',
+  [TileType.PATH]: '#6b5437',
+  [TileType.START]: '#5a9a4f',
+  [TileType.EXIT]: '#d4a44a',
+  [TileType.SPIKE]: '#8b3a3a',
+  [TileType.PIT]: '#0d0a08',
+  [TileType.DART]: '#b35a3e',
+  [TileType.ICE]: '#5b7c8a',
+  [TileType.CRUMBLE]: '#7a5d42',
+  [TileType.MONSTER_STATIONARY]: '#6a3e5a',
+  [TileType.MONSTER_PATROL]: '#7a4e6a',
+  [TileType.KEY]: '#d4a44a',
+  [TileType.LOCKED_DOOR]: '#8b6f3f',
+  [TileType.PUSH_BLOCK]: '#5a5045',
+  [TileType.ONE_WAY_DOOR]: '#4a6070',
+  [TileType.TELEPORTER]: '#6a5580',
+  [TileType.MOVING_PLATFORM]: '#5f5850',
+  [TileType.SPEED_BOOST]: '#d47a3a',
+  [TileType.SHIELD]: '#6a8055',
+  [TileType.TIME_FREEZE]: '#6a7a85',
+  [TileType.CHECKPOINT]: '#c48a3a',
 }
 
 export const TILE_LABELS: Record<TileType, string> = {
@@ -168,8 +168,8 @@ export const TILE_LABELS: Record<TileType, string> = {
 }
 
 export const DIFFICULTY_COLORS = {
-  easy: 'oklch(0.7 0.15 140)',
-  medium: 'oklch(0.7 0.18 65)',
-  hard: 'oklch(0.65 0.2 35)',
-  expert: 'oklch(0.5 0.2 15)',
+  easy: 'oklch(0.65 0.15 140)',
+  medium: 'oklch(0.68 0.18 55)',
+  hard: 'oklch(0.58 0.20 40)',
+  expert: 'oklch(0.48 0.22 30)',
 }

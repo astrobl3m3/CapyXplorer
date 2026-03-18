@@ -194,115 +194,117 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
   }, [handleMove, gameOver])
   
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-6">
-        <Button variant="ghost" onClick={onBack} className="mb-2">
-          <ArrowLeft className="mr-2" /> Back to Explore
-        </Button>
-        <h1 className="text-3xl text-primary mb-1">{labyrinth.title}</h1>
-        <p className="text-muted-foreground">{labyrinth.description}</p>
-      </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-1">
-          <Card className="p-4 space-y-4 sticky top-24">
-            <div>
-              <div className="text-sm text-muted-foreground mb-1">Time</div>
-              <div className="text-2xl font-bold retro-number flex items-center gap-2">
-                <Timer size={24} className="text-accent" />
-                {formatTime(elapsedTime)}
-              </div>
-            </div>
-            
-            <div>
-              <div className="text-sm text-muted-foreground mb-1">Step-backs</div>
-              <div className="text-2xl font-bold retro-number flex items-center gap-2">
-                <ArrowBendUpLeft size={24} className="text-destructive" />
-                {stepBacks}
-              </div>
-            </div>
-            
-            {(speedBoostActive || shieldActive || timeFreezeActive) && (
-              <div className="pt-4 border-t">
-                <div className="text-sm text-muted-foreground mb-2">Active Power-ups</div>
-                <div className="space-y-1">
-                  {speedBoostActive && (
-                    <div className="text-xs flex items-center gap-1">
-                      <span>⚡</span> Speed Boost
-                    </div>
-                  )}
-                  {shieldActive && (
-                    <div className="text-xs flex items-center gap-1">
-                      <span>🛡️</span> Shield
-                    </div>
-                  )}
-                  {timeFreezeActive && (
-                    <div className="text-xs flex items-center gap-1">
-                      <span>⏸️</span> Time Freeze
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-            
-            <div className="pt-4 border-t">
-              <div className="text-sm text-muted-foreground mb-2">Controls</div>
-              <div className="text-xs space-y-1">
-                <div>↑ W - Move Up</div>
-                <div>↓ S - Move Down</div>
-                <div>← A - Move Left</div>
-                <div>→ D - Move Right</div>
-              </div>
-            </div>
-          </Card>
+    <div className="min-h-screen dungeon-bg">
+      <div className="container mx-auto px-4 py-8">
+        <div className="mb-6">
+          <Button variant="ghost" onClick={onBack} className="mb-2 text-foreground/80 hover:text-foreground hover:bg-muted">
+            <ArrowLeft className="mr-2" /> Back to Explore
+          </Button>
+          <h1 className="text-3xl text-accent mb-1 drop-shadow-[0_0_15px_rgba(212,164,74,0.5)]">{labyrinth.title}</h1>
+          <p className="text-foreground/80">{labyrinth.description}</p>
         </div>
         
-        <div className="lg:col-span-3">
-          <Card className="p-4">
-            <div className="flex justify-center">
-              <LabyrinthCanvas
-                tiles={labyrinth.tiles}
-                playerX={playerX}
-                playerY={playerY}
-                highlightedTiles={visitedTiles}
-                showGrid={false}
-              />
-            </div>
-          </Card>
-        </div>
-      </div>
-      
-      <Dialog open={gameOver} onOpenChange={setGameOver}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="text-2xl">
-              {won ? '🎉 Congratulations!' : 'Game Over'}
-            </DialogTitle>
-            <DialogDescription>
-              {won ? 'You completed the labyrinth!' : 'Better luck next time!'}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-4 bg-muted rounded">
-                <div className="text-sm text-muted-foreground">Time</div>
-                <div className="text-xl font-bold">{formatTime(elapsedTime)}</div>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div className="lg:col-span-1">
+            <Card className="p-4 space-y-4 sticky top-24 border-2 border-accent/30 bg-card/90 backdrop-blur stone-texture">
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">Time</div>
+                <div className="text-2xl font-bold retro-number flex items-center gap-2">
+                  <Timer size={24} className="text-accent" weight="fill" />
+                  <span className="text-accent">{formatTime(elapsedTime)}</span>
+                </div>
               </div>
-              <div className="text-center p-4 bg-muted rounded">
-                <div className="text-sm text-muted-foreground">Step-backs</div>
-                <div className="text-xl font-bold">{stepBacks}</div>
+              
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">Step-backs</div>
+                <div className="text-2xl font-bold retro-number flex items-center gap-2">
+                  <ArrowBendUpLeft size={24} className="text-destructive" weight="fill" />
+                  <span className="text-destructive">{stepBacks}</span>
+                </div>
               </div>
-            </div>
-            
-            <div className="flex gap-2">
-              <Button onClick={onBack} className="flex-1 pixel-button">
-                Back to Explore
-              </Button>
-            </div>
+              
+              {(speedBoostActive || shieldActive || timeFreezeActive) && (
+                <div className="pt-4 border-t border-accent/30">
+                  <div className="text-sm text-muted-foreground mb-2">Active Power-ups</div>
+                  <div className="space-y-1">
+                    {speedBoostActive && (
+                      <div className="text-xs flex items-center gap-1 text-foreground/80 bg-accent/20 px-2 py-1 rounded">
+                        <span>⚡</span> Speed Boost
+                      </div>
+                    )}
+                    {shieldActive && (
+                      <div className="text-xs flex items-center gap-1 text-foreground/80 bg-primary/20 px-2 py-1 rounded">
+                        <span>🛡️</span> Shield
+                      </div>
+                    )}
+                    {timeFreezeActive && (
+                      <div className="text-xs flex items-center gap-1 text-foreground/80 bg-accent/20 px-2 py-1 rounded">
+                        <span>⏸️</span> Time Freeze
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              
+              <div className="pt-4 border-t border-accent/30">
+                <div className="text-sm text-muted-foreground mb-2">Controls</div>
+                <div className="text-xs space-y-1 text-foreground/70">
+                  <div>↑ W - Move Up</div>
+                  <div>↓ S - Move Down</div>
+                  <div>← A - Move Left</div>
+                  <div>→ D - Move Right</div>
+                </div>
+              </div>
+            </Card>
           </div>
-        </DialogContent>
-      </Dialog>
+          
+          <div className="lg:col-span-3">
+            <Card className="p-4 border-2 border-accent/30 bg-card/90 backdrop-blur">
+              <div className="flex justify-center">
+                <LabyrinthCanvas
+                  tiles={labyrinth.tiles}
+                  playerX={playerX}
+                  playerY={playerY}
+                  highlightedTiles={visitedTiles}
+                  showGrid={false}
+                />
+              </div>
+            </Card>
+          </div>
+        </div>
+        
+        <Dialog open={gameOver} onOpenChange={setGameOver}>
+          <DialogContent className="border-2 border-accent/50 bg-card/95 backdrop-blur-xl stone-texture">
+            <DialogHeader>
+              <DialogTitle className="text-2xl text-accent">
+                {won ? '🎉 Congratulations!' : 'Game Over'}
+              </DialogTitle>
+              <DialogDescription className="text-foreground/80">
+                {won ? 'You completed the labyrinth!' : 'Better luck next time!'}
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="text-center p-4 bg-muted/50 rounded border border-accent/20">
+                  <div className="text-sm text-muted-foreground">Time</div>
+                  <div className="text-xl font-bold text-accent retro-number">{formatTime(elapsedTime)}</div>
+                </div>
+                <div className="text-center p-4 bg-muted/50 rounded border border-accent/20">
+                  <div className="text-sm text-muted-foreground">Step-backs</div>
+                  <div className="text-xl font-bold text-accent retro-number">{stepBacks}</div>
+                </div>
+              </div>
+              
+              <div className="flex gap-2">
+                <Button onClick={onBack} className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-[0_0_15px_rgba(212,164,74,0.3)]">
+                  Back to Explore
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
     </div>
   )
 }

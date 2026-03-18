@@ -37,7 +37,7 @@ function App() {
   }
   
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       <Navigation currentView={currentView} onViewChange={handleViewChange} />
       
       {currentView === 'home' && (
@@ -66,7 +66,7 @@ function App() {
       
       {currentView === 'profile' && <ProfileView />}
       
-      <Toaster richColors />
+      <Toaster richColors theme="dark" />
     </div>
   )
 }

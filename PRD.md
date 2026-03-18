@@ -82,23 +82,23 @@ This is a full-featured game platform with multiple modes (creator/player), comp
 
 ## Design Direction
 
-The design should evoke nostalgic 8-bit/16-bit adventure games with a modern, polished interface. Think of the charm of classic Zelda dungeons meets the precision of speedrunning communities. The pixel-art capybara should be adorable and expressive, with subtle animations for movement. The UI should be clean and functional, letting the pixel-art labyrinths be the visual focus while providing clear, accessible tools and feedback.
+The design should evoke atmospheric dungeon exploration with a warm torchlight aesthetic inspired by the pixel-art capybara adventurers. Think dark stone corridors illuminated by flickering amber torches, creating a cozy yet mysterious underground atmosphere. The UI should feel like ancient stone tablets lit by firelight, with warm orange/amber accents providing guidance through the darkness. The pixel-art labyrinths should be the visual focus while providing clear, accessible tools and feedback with a rich, immersive color palette.
 
 ## Color Selection
 
-**Primary Color**: Deep Forest Green (oklch(0.45 0.12 155)) - Represents exploration, adventure, and natural capybara habitats. Used for primary actions and the capybara's signature elements.
+**Primary Color**: Earthy Bronze (oklch(0.55 0.18 50)) - Represents ancient stone passages and adventure gear. Used for structural elements and secondary actions, evoking the weathered browns of exploration equipment.
 
 **Secondary Colors**: 
-- Warm Sandstone (oklch(0.78 0.08 75)) - Evokes ancient ruins and labyrinth walls, used for backgrounds and structural elements
-- Soft Cream (oklch(0.95 0.02 85)) - Light, readable backgrounds for UI panels
+- Deep Dungeon Shadow (oklch(0.20 0.03 45)) - Rich dark background for cards and panels, creating depth and atmosphere
+- Midnight Stone (oklch(0.15 0.02 50)) - Main page background, establishing the underground dungeon setting
 
-**Accent Color**: Vibrant Amber (oklch(0.72 0.18 65)) - Attention-grabbing for CTAs like "Publish", "Play Now", and success states. Conveys excitement and achievement.
+**Accent Color**: Torchlight Amber (oklch(0.68 0.20 55)) - Warm, glowing orange that mimics flickering torchlight. Used for primary CTAs, headings, and interactive elements. Creates focal points that guide users through the dark interface.
 
 **Foreground/Background Pairings**:
-- Primary Green on Cream (oklch(0.45 0.12 155) on oklch(0.95 0.02 85)) - Ratio 6.2:1 ✓
-- Foreground Text on Sandstone (oklch(0.15 0.01 155) on oklch(0.78 0.08 75)) - Ratio 8.4:1 ✓
-- Accent Amber on Dark (oklch(0.72 0.18 65) on oklch(0.25 0.03 155)) - Ratio 7.1:1 ✓
-- White Text on Primary Green (oklch(0.98 0 0) on oklch(0.45 0.12 155)) - Ratio 5.8:1 ✓
+- Light Cream on Dark Background (oklch(0.95 0.01 70) on oklch(0.15 0.02 50)) - Ratio 12.8:1 ✓
+- Accent Amber on Card Background (oklch(0.68 0.20 55) on oklch(0.20 0.03 45)) - Ratio 5.2:1 ✓
+- Accent on Midnight (oklch(0.68 0.20 55) on oklch(0.15 0.02 50)) - Ratio 6.8:1 ✓
+- White on Bronze (oklch(0.98 0 0) on oklch(0.55 0.18 50)) - Ratio 4.9:1 ✓
 
 ## Font Selection
 

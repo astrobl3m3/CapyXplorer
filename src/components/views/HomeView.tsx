@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Compass, Plus, Trophy, Sparkle } from '@phosphor-icons/react'
+import { Compass, Plus, Trophy, Flame } from '@phosphor-icons/react'
 
 interface HomeViewProps {
   onNavigate: (view: string) => void
@@ -9,108 +9,114 @@ interface HomeViewProps {
 
 export function HomeView({ onNavigate, isAuthenticated }: HomeViewProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-secondary via-background to-muted">
+    <div className="min-h-screen dungeon-bg">
       <div className="container mx-auto px-4 py-16">
         <div className="text-center mb-16">
-          <div className="inline-block mb-6">
-            <div className="w-32 h-32 bg-primary rounded-lg flex items-center justify-center pixel-button shadow-2xl">
-              <span className="text-7xl">🦫</span>
+          <div className="inline-block mb-8 relative">
+            <div className="w-40 h-40 bg-gradient-to-br from-primary via-accent to-primary rounded-xl flex items-center justify-center torch-glow border-4 border-accent/50">
+              <span className="text-8xl">🦫</span>
+            </div>
+            <div className="absolute -top-4 -left-4">
+              <Flame size={32} className="text-accent animate-bounce" weight="fill" />
+            </div>
+            <div className="absolute -top-4 -right-4">
+              <Flame size={32} className="text-accent animate-bounce" weight="fill" style={{ animationDelay: '0.5s' }} />
             </div>
           </div>
-          <h1 className="text-5xl md:text-6xl text-primary mb-4 leading-tight">
+          <h1 className="text-4xl md:text-5xl text-accent mb-6 leading-tight drop-shadow-[0_0_15px_rgba(212,164,74,0.5)]">
             Capybara<br />Cartographer
           </h1>
-          <p className="text-lg text-foreground max-w-2xl mx-auto font-medium">
-            Build pixel-art labyrinths. Share them with explorers. Compete for the fastest solve times.
+          <p className="text-lg text-foreground/90 max-w-2xl mx-auto font-medium">
+            Build pixel-art labyrinths in the depths. Share them with explorers. Compete for the fastest escape times.
           </p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-12">
-          <Card className="border-4 border-primary hover:shadow-2xl transition-shadow pixel-button">
+          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture">
             <CardHeader>
-              <div className="w-12 h-12 bg-accent rounded mb-2 flex items-center justify-center">
-                <Plus size={24} className="text-accent-foreground" />
+              <div className="w-12 h-12 bg-accent rounded-lg mb-3 flex items-center justify-center shadow-[0_0_20px_rgba(212,164,74,0.4)]">
+                <Plus size={28} className="text-accent-foreground" weight="bold" />
               </div>
-              <CardTitle className="text-xl">Create</CardTitle>
-              <CardDescription>Design intricate pixel-art mazes with traps, monsters, and puzzles</CardDescription>
+              <CardTitle className="text-xl text-accent">Create</CardTitle>
+              <CardDescription className="text-foreground/70">Design intricate pixel-art mazes with traps, monsters, and puzzles</CardDescription>
             </CardHeader>
             <CardContent>
               {isAuthenticated ? (
-                <Button onClick={() => onNavigate('create')} className="w-full pixel-button">
+                <Button onClick={() => onNavigate('create')} className="w-full pixel-button bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
                   Start Creating
                 </Button>
               ) : (
-                <p className="text-sm text-muted-foreground">Sign in to create labyrinths</p>
+                <p className="text-sm text-muted-foreground">Sign in to forge labyrinths</p>
               )}
             </CardContent>
           </Card>
           
-          <Card className="border-4 border-primary hover:shadow-2xl transition-shadow pixel-button">
+          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture">
             <CardHeader>
-              <div className="w-12 h-12 bg-accent rounded mb-2 flex items-center justify-center">
-                <Compass size={24} className="text-accent-foreground" />
+              <div className="w-12 h-12 bg-primary rounded-lg mb-3 flex items-center justify-center shadow-[0_0_20px_rgba(180,122,58,0.3)]">
+                <Compass size={28} className="text-primary-foreground" weight="bold" />
               </div>
-              <CardTitle className="text-xl">Explore</CardTitle>
-              <CardDescription>Play community-created labyrinths and master the challenges</CardDescription>
+              <CardTitle className="text-xl text-accent">Explore</CardTitle>
+              <CardDescription className="text-foreground/70">Play community-created labyrinths and master the challenges</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={() => onNavigate('explore')} className="w-full pixel-button">
+              <Button onClick={() => onNavigate('explore')} className="w-full pixel-button bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
                 Browse Labyrinths
               </Button>
             </CardContent>
           </Card>
           
-          <Card className="border-4 border-primary hover:shadow-2xl transition-shadow pixel-button">
+          <Card className="border-2 border-accent/30 hover:border-accent hover:shadow-[0_0_30px_rgba(212,164,74,0.3)] transition-all duration-300 pixel-button bg-card/90 backdrop-blur stone-texture">
             <CardHeader>
-              <div className="w-12 h-12 bg-accent rounded mb-2 flex items-center justify-center">
-                <Trophy size={24} className="text-accent-foreground" />
+              <div className="w-12 h-12 bg-accent rounded-lg mb-3 flex items-center justify-center shadow-[0_0_20px_rgba(212,164,74,0.4)]">
+                <Trophy size={28} className="text-accent-foreground" weight="fill" />
               </div>
-              <CardTitle className="text-xl">Compete</CardTitle>
-              <CardDescription>Climb the leaderboards with speedruns and flawless navigation</CardDescription>
+              <CardTitle className="text-xl text-accent">Compete</CardTitle>
+              <CardDescription className="text-foreground/70">Climb the leaderboards with speedruns and flawless navigation</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={() => onNavigate('leaderboards')} className="w-full pixel-button">
+              <Button onClick={() => onNavigate('leaderboards')} className="w-full pixel-button bg-accent hover:bg-accent/90 text-accent-foreground font-semibold">
                 View Leaderboards
               </Button>
             </CardContent>
           </Card>
         </div>
         
-        <Card className="max-w-3xl mx-auto border-4 border-accent bg-accent/10">
+        <Card className="max-w-3xl mx-auto border-2 border-accent/40 bg-card/80 backdrop-blur stone-texture shadow-[0_0_40px_rgba(212,164,74,0.2)]">
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Sparkle size={24} className="text-accent" weight="fill" />
-              <CardTitle className="text-2xl">How It Works</CardTitle>
+            <div className="flex items-center gap-3">
+              <Flame size={32} className="text-accent animate-pulse" weight="fill" />
+              <CardTitle className="text-2xl text-accent">Your Quest Awaits</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold">
+              <div className="flex-shrink-0 w-10 h-10 bg-accent rounded-full flex items-center justify-center text-accent-foreground font-bold shadow-[0_0_15px_rgba(212,164,74,0.4)]">
                 1
               </div>
               <div>
-                <h3 className="font-bold text-lg mb-1">Build Your Labyrinth</h3>
-                <p className="text-sm text-muted-foreground">Use the Creator Studio to place tiles, add traps, monsters, keys, and doors. Test your creation to ensure it's solvable.</p>
+                <h3 className="font-bold text-lg mb-2 text-accent/90 font-sans">Build Your Labyrinth</h3>
+                <p className="text-sm text-foreground/70 leading-relaxed">Use the Creator Studio to place tiles, add traps, monsters, keys, and doors. Test your creation to ensure it's solvable.</p>
               </div>
             </div>
             
             <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold">
+              <div className="flex-shrink-0 w-10 h-10 bg-accent rounded-full flex items-center justify-center text-accent-foreground font-bold shadow-[0_0_15px_rgba(212,164,74,0.4)]">
                 2
               </div>
               <div>
-                <h3 className="font-bold text-lg mb-1">Publish & Share</h3>
-                <p className="text-sm text-muted-foreground">Give your labyrinth a title, description, and tags. Once published, it's available for all explorers to challenge.</p>
+                <h3 className="font-bold text-lg mb-2 text-accent/90 font-sans">Publish & Share</h3>
+                <p className="text-sm text-foreground/70 leading-relaxed">Give your labyrinth a title, description, and tags. Once published, it's available for all explorers to challenge.</p>
               </div>
             </div>
             
             <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold">
+              <div className="flex-shrink-0 w-10 h-10 bg-accent rounded-full flex items-center justify-center text-accent-foreground font-bold shadow-[0_0_15px_rgba(212,164,74,0.4)]">
                 3
               </div>
               <div>
-                <h3 className="font-bold text-lg mb-1">Race to Victory</h3>
-                <p className="text-sm text-muted-foreground">Navigate from Start to Exit with the fastest time and fewest step-backs. Top performers earn spots on the leaderboards!</p>
+                <h3 className="font-bold text-lg mb-2 text-accent/90 font-sans">Race to Victory</h3>
+                <p className="text-sm text-foreground/70 leading-relaxed">Navigate from Start to Exit with the fastest time and fewest step-backs. Top performers earn spots on the leaderboards!</p>
               </div>
             </div>
           </CardContent>

@@ -166,8 +166,8 @@ export function LabyrinthCanvas({
       width={GRID_SIZE * TILE_SIZE}
       height={GRID_SIZE * TILE_SIZE}
       onClick={handleCanvasClick}
-      className="tile-grid border-4 border-primary rounded cursor-crosshair max-w-full h-auto"
-      style={{ imageRendering: 'pixelated' }}
+      className="tile-grid border-2 border-accent/50 rounded shadow-[0_0_30px_rgba(0,0,0,0.8)] max-w-full h-auto cursor-crosshair"
+      style={{ imageRendering: 'pixelated', backgroundColor: '#1a1410' }}
     />
   )
 }
