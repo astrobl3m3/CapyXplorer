@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -6,10 +6,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { LabyrinthCanvas } from '@/components/LabyrinthCanvas'
 import { Labyrinth, TileType, RunRecord, TILE_COLORS, TILE_LABELS } from '@/lib/types'
 import { getTileAt, getTileKey, formatTime, generateRunId } from '@/lib/labyrinth-utils'
-import { ArrowLeft, Timer, ArrowBendUpLeft, Info } from '@phosphor-icons/react'
+import { ArrowLeft, Timer, ArrowBendUpLeft, Info, MusicNotes, SpeakerSlash, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { SoundEffects } from '@/lib/sound-effects'
+import { motion, AnimatePresence } from 'framer-motion'
 
 interface GameplayViewProps {
   labyrinth: Labyrinth
@@ -34,6 +35,18 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
   const [timeFreezeActive, setTimeFreezeActive] = useState(false)
   const [lastCheckpoint, setLastCheckpoint] = useState<{ x: number; y: number } | null>(null)
   const [showLegend, setShowLegend] = useState(true)
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false)
+  const musicLoopRef = useRef<{ start: () => void; stop: () => void } | null>(null)
+  const [powerUpParticles, setPowerUpParticles] = useState<Array<{ id: string; x: number; y: number; type: string }>>([])
+  
+  useEffect(() => {
+    musicLoopRef.current = SoundEffects.createBackgroundMusicLoop()
+    return () => {
+      if (musicLoopRef.current) {
+        musicLoopRef.current.stop()
+      }
+    }
+  }, [])
   
   useEffect(() => {
     const startTile = labyrinth.tiles.find(t => t.type === TileType.START)
@@ -127,6 +140,12 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         setTimeout(() => setSpeedBoostActive(false), 5000)
         SoundEffects.playPowerUpCollect()
         toast.success('Speed boost activated! (5 seconds)')
+        
+        const particleId = `particle_${Date.now()}_${Math.random()}`
+        setPowerUpParticles(prev => [...prev, { id: particleId, x: newX, y: newY, type: 'speed' }])
+        setTimeout(() => {
+          setPowerUpParticles(prev => prev.filter(p => p.id !== particleId))
+        }, 1500)
       }
     }
     
@@ -138,6 +157,12 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         setTimeout(() => setShieldActive(false), 10000)
         SoundEffects.playPowerUpCollect()
         toast.success('Shield activated! (10 seconds)')
+        
+        const particleId = `particle_${Date.now()}_${Math.random()}`
+        setPowerUpParticles(prev => [...prev, { id: particleId, x: newX, y: newY, type: 'shield' }])
+        setTimeout(() => {
+          setPowerUpParticles(prev => prev.filter(p => p.id !== particleId))
+        }, 1500)
       }
     }
     
@@ -149,6 +174,12 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         setTimeout(() => setTimeFreezeActive(false), 3000)
         SoundEffects.playPowerUpCollect()
         toast.success('Time frozen! (3 seconds)')
+        
+        const particleId = `particle_${Date.now()}_${Math.random()}`
+        setPowerUpParticles(prev => [...prev, { id: particleId, x: newX, y: newY, type: 'time' }])
+        setTimeout(() => {
+          setPowerUpParticles(prev => prev.filter(p => p.id !== particleId))
+        }, 1500)
       }
     }
     
@@ -158,6 +189,30 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
       toast.info('Checkpoint reached!')
     }
     
+    const hazardTypes = [
+      TileType.SPIKE,
+      TileType.PIT,
+      TileType.DART,
+      TileType.ICE,
+      TileType.CRUMBLE,
+      TileType.MONSTER_STATIONARY,
+      TileType.MONSTER_PATROL,
+    ]
+    
+    if (hazardTypes.includes(tile.type)) {
+      let dangerLevel: 'low' | 'medium' | 'high' = 'medium'
+      
+      if (tile.type === TileType.ICE || tile.type === TileType.CRUMBLE) {
+        dangerLevel = 'low'
+      } else if (tile.type === TileType.MONSTER_PATROL || tile.type === TileType.PIT) {
+        dangerLevel = 'high'
+      }
+      
+      if (!shieldActive) {
+        SoundEffects.playHazardEncounter(dangerLevel)
+      }
+    }
+    
     if (tile.type === TileType.EXIT) {
       setIsRunning(false)
       setGameOver(true)
@@ -165,7 +220,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
       SoundEffects.playVictory()
       handleSaveRun(true)
     }
-  }, [playerX, playerY, gameOver, isRunning, startTime, labyrinth, visitedTiles, collectedPowerUps, hasKeys])
+  }, [playerX, playerY, gameOver, isRunning, startTime, labyrinth, visitedTiles, collectedPowerUps, hasKeys, shieldActive])
   
   const handleSaveRun = async (completed: boolean) => {
     try {
@@ -304,6 +359,35 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
                   <div>← A - Move Left</div>
                   <div>→ D - Move Right</div>
                 </div>
+                
+                <div className="mt-3">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      const newState = !isMusicPlaying
+                      setIsMusicPlaying(newState)
+                      if (newState && musicLoopRef.current) {
+                        musicLoopRef.current.start()
+                      } else if (!newState && musicLoopRef.current) {
+                        musicLoopRef.current.stop()
+                      }
+                    }}
+                    className="w-full flex items-center justify-center gap-2 hover:bg-accent/10"
+                  >
+                    {isMusicPlaying ? (
+                      <>
+                        <MusicNotes size={16} weight="fill" className="text-accent" />
+                        <span className="text-xs">Music On</span>
+                      </>
+                    ) : (
+                      <>
+                        <SpeakerSlash size={16} weight="fill" className="text-muted-foreground" />
+                        <span className="text-xs">Music Off</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
               
               <Collapsible open={showLegend} onOpenChange={setShowLegend} className="pt-4 border-t border-accent/30">
@@ -355,8 +439,8 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
           </div>
           
           <div className="lg:col-span-3">
-            <Card className="p-4 border-2 border-accent/30 bg-card/90 backdrop-blur">
-              <div className="flex justify-center">
+            <Card className="p-4 border-2 border-accent/30 bg-card/90 backdrop-blur relative">
+              <div className="flex justify-center relative">
                 <LabyrinthCanvas
                   tiles={labyrinth.tiles}
                   playerX={playerX}
@@ -364,6 +448,51 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
                   highlightedTiles={visitedTiles}
                   showGrid={false}
                 />
+                
+                <AnimatePresence>
+                  {powerUpParticles.map((particle) => {
+                    const particleColors = {
+                      speed: 'oklch(0.68 0.20 55)',
+                      shield: 'oklch(0.55 0.18 140)',
+                      time: 'oklch(0.60 0.15 240)',
+                    }
+                    const particleEmojis = {
+                      speed: '⚡',
+                      shield: '🛡️',
+                      time: '⏸️',
+                    }
+                    
+                    return (
+                      <motion.div
+                        key={particle.id}
+                        initial={{ scale: 0, opacity: 1, y: 0 }}
+                        animate={{
+                          scale: [1, 1.5, 0],
+                          opacity: [1, 0.8, 0],
+                          y: [-50, -100],
+                        }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 1.5, ease: 'easeOut' }}
+                        className="absolute pointer-events-none"
+                        style={{
+                          left: `${(particle.x * 32) + 300}px`,
+                          top: `${(particle.y * 32) + 200}px`,
+                          color: particleColors[particle.type as keyof typeof particleColors],
+                          filter: `drop-shadow(0 0 8px ${particleColors[particle.type as keyof typeof particleColors]})`,
+                          fontSize: '32px',
+                        }}
+                      >
+                        {particleEmojis[particle.type as keyof typeof particleEmojis]}
+                        <Sparkle
+                          size={24}
+                          weight="fill"
+                          className="absolute -top-2 -right-2 animate-spin"
+                          style={{ color: particleColors[particle.type as keyof typeof particleColors] }}
+                        />
+                      </motion.div>
+                    )
+                  })}
+                </AnimatePresence>
               </div>
             </Card>
           </div>

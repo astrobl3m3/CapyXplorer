@@ -180,5 +180,97 @@ export const SoundEffects = {
     
     oscillator.start(audioContext.currentTime)
     oscillator.stop(audioContext.currentTime + 0.1)
+  },
+
+  playHazardEncounter: (dangerLevel: 'low' | 'medium' | 'high' = 'medium') => {
+    const frequencies = {
+      low: [220, 200],
+      medium: [180, 140],
+      high: [150, 100]
+    }
+    const [startFreq, endFreq] = frequencies[dangerLevel]
+    
+    const oscillator = audioContext.createOscillator()
+    const gainNode = audioContext.createGain()
+    const filter = audioContext.createBiquadFilter()
+    
+    oscillator.connect(filter)
+    filter.connect(gainNode)
+    gainNode.connect(audioContext.destination)
+    
+    oscillator.type = 'sawtooth'
+    oscillator.frequency.setValueAtTime(startFreq, audioContext.currentTime)
+    oscillator.frequency.exponentialRampToValueAtTime(endFreq, audioContext.currentTime + 0.3)
+    
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(1000, audioContext.currentTime)
+    filter.frequency.exponentialRampToValueAtTime(300, audioContext.currentTime + 0.3)
+    
+    gainNode.gain.setValueAtTime(0.4, audioContext.currentTime)
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3)
+    
+    oscillator.start(audioContext.currentTime)
+    oscillator.stop(audioContext.currentTime + 0.3)
+  },
+
+  playBackgroundMusic: (isPlaying: boolean) => {
+    if (!isPlaying && audioContext.state === 'running') {
+      audioContext.suspend()
+    } else if (isPlaying && audioContext.state === 'suspended') {
+      audioContext.resume()
+    }
+  },
+
+  createBackgroundMusicLoop: () => {
+    const notes = [
+      { freq: 220, duration: 0.4 },
+      { freq: 246.94, duration: 0.4 },
+      { freq: 293.66, duration: 0.4 },
+      { freq: 246.94, duration: 0.4 },
+    ]
+    
+    let noteIndex = 0
+    let loopInterval: number | null = null
+    
+    const playNextNote = () => {
+      const note = notes[noteIndex]
+      const oscillator = audioContext.createOscillator()
+      const gainNode = audioContext.createGain()
+      const filter = audioContext.createBiquadFilter()
+      
+      oscillator.connect(filter)
+      filter.connect(gainNode)
+      gainNode.connect(audioContext.destination)
+      
+      oscillator.type = 'sine'
+      oscillator.frequency.value = note.freq
+      
+      filter.type = 'lowpass'
+      filter.frequency.value = 800
+      filter.Q.value = 1
+      
+      gainNode.gain.setValueAtTime(0.08, audioContext.currentTime)
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + note.duration)
+      
+      oscillator.start(audioContext.currentTime)
+      oscillator.stop(audioContext.currentTime + note.duration)
+      
+      noteIndex = (noteIndex + 1) % notes.length
+    }
+    
+    return {
+      start: () => {
+        if (loopInterval === null) {
+          playNextNote()
+          loopInterval = window.setInterval(playNextNote, 500)
+        }
+      },
+      stop: () => {
+        if (loopInterval !== null) {
+          clearInterval(loopInterval)
+          loopInterval = null
+        }
+      }
+    }
   }
 }
