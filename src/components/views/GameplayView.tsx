@@ -9,6 +9,7 @@ import { getTileAt, getTileKey, formatTime, generateRunId } from '@/lib/labyrint
 import { ArrowLeft, Timer, ArrowBendUpLeft, Info } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { SoundEffects } from '@/lib/sound-effects'
 
 interface GameplayViewProps {
   labyrinth: Labyrinth
@@ -68,6 +69,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
     if (tile.type === TileType.LOCKED_DOOR && tile.metadata?.doorId) {
       if (!hasKeys.has(tile.metadata.doorId)) {
         const color = tile.metadata.color || 'this'
+        SoundEffects.playDoorLocked()
         toast.error(`${color.charAt(0).toUpperCase() + color.slice(1)} door is locked! Find the matching key first.`)
         return
       }
@@ -92,6 +94,9 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
     
     if (wasVisited) {
       setStepBacks(prev => prev + 1)
+      SoundEffects.playStepBack()
+    } else {
+      SoundEffects.playStep()
     }
     
     setPlayerX(newX)
@@ -101,6 +106,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
     if (tile.type === TileType.KEY && tile.metadata?.keyId) {
       setHasKeys(prev => new Set([...prev, tile.metadata!.keyId!]))
       const color = tile.metadata.color || ''
+      SoundEffects.playKeyCollect()
       toast.success(`${color.charAt(0).toUpperCase() + color.slice(1)} key collected!`)
     }
     
@@ -109,6 +115,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
       setPlayerX(dest.x)
       setPlayerY(dest.y)
       setVisitedTiles(prev => new Set([...prev, getTileKey(dest.x, dest.y)]))
+      SoundEffects.playTeleport()
       toast.info('Teleported!')
     }
     
@@ -118,6 +125,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         setCollectedPowerUps(prev => new Set([...prev, powerUpKey]))
         setSpeedBoostActive(true)
         setTimeout(() => setSpeedBoostActive(false), 5000)
+        SoundEffects.playPowerUpCollect()
         toast.success('Speed boost activated! (5 seconds)')
       }
     }
@@ -128,6 +136,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         setCollectedPowerUps(prev => new Set([...prev, powerUpKey]))
         setShieldActive(true)
         setTimeout(() => setShieldActive(false), 10000)
+        SoundEffects.playPowerUpCollect()
         toast.success('Shield activated! (10 seconds)')
       }
     }
@@ -138,12 +147,14 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         setCollectedPowerUps(prev => new Set([...prev, powerUpKey]))
         setTimeFreezeActive(true)
         setTimeout(() => setTimeFreezeActive(false), 3000)
+        SoundEffects.playPowerUpCollect()
         toast.success('Time frozen! (3 seconds)')
       }
     }
     
     if (tile.type === TileType.CHECKPOINT) {
       setLastCheckpoint({ x: newX, y: newY })
+      SoundEffects.playCheckpoint()
       toast.info('Checkpoint reached!')
     }
     
@@ -151,6 +162,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
       setIsRunning(false)
       setGameOver(true)
       setWon(true)
+      SoundEffects.playVictory()
       handleSaveRun(true)
     }
   }, [playerX, playerY, gameOver, isRunning, startTime, labyrinth, visitedTiles, collectedPowerUps, hasKeys])

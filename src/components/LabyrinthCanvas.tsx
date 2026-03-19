@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { Tile, TileType, GRID_SIZE, TILE_SIZE, TILE_COLORS } from '@/lib/types'
 import { getTileAt } from '@/lib/labyrinth-utils'
 
@@ -11,6 +11,12 @@ interface LabyrinthCanvasProps {
   showGrid?: boolean
 }
 
+interface MonsterPosition {
+  x: number
+  y: number
+  pathIndex: number
+}
+
 export function LabyrinthCanvas({
   tiles,
   playerX,
@@ -20,6 +26,68 @@ export function LabyrinthCanvas({
   showGrid = true
 }: LabyrinthCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [monsterPositions, setMonsterPositions] = useState<Map<string, MonsterPosition>>(() => new Map())
+  const animationFrameRef = useRef<number>()
+  const lastUpdateTimeRef = useRef<number>(Date.now())
+  
+  useEffect(() => {
+    const initialPositions = new Map<string, MonsterPosition>()
+    tiles.forEach((tile, index) => {
+      if (tile.type === TileType.MONSTER_PATROL && tile.metadata?.patrolPath && tile.metadata.patrolPath.length > 0) {
+        initialPositions.set(`monster_${index}`, {
+          x: tile.x,
+          y: tile.y,
+          pathIndex: 0
+        })
+      }
+    })
+    setMonsterPositions(initialPositions)
+  }, [tiles])
+  
+  useEffect(() => {
+    const updateMonsters = () => {
+      const currentTime = Date.now()
+      const deltaTime = currentTime - lastUpdateTimeRef.current
+      
+      if (deltaTime >= 800) {
+        setMonsterPositions(prev => {
+          const newPositions = new Map(prev)
+          
+          tiles.forEach((tile, index) => {
+            if (tile.type === TileType.MONSTER_PATROL && tile.metadata?.patrolPath && tile.metadata.patrolPath.length > 1) {
+              const key = `monster_${index}`
+              const currentPos = newPositions.get(key)
+              
+              if (currentPos) {
+                const nextIndex = (currentPos.pathIndex + 1) % tile.metadata.patrolPath.length
+                const nextPos = tile.metadata.patrolPath[nextIndex]
+                
+                newPositions.set(key, {
+                  x: nextPos.x,
+                  y: nextPos.y,
+                  pathIndex: nextIndex
+                })
+              }
+            }
+          })
+          
+          return newPositions
+        })
+        
+        lastUpdateTimeRef.current = currentTime
+      }
+      
+      animationFrameRef.current = requestAnimationFrame(updateMonsters)
+    }
+    
+    animationFrameRef.current = requestAnimationFrame(updateMonsters)
+    
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+      }
+    }
+  }, [tiles])
   
   useEffect(() => {
     const canvas = canvasRef.current
@@ -146,11 +214,31 @@ export function LabyrinthCanvas({
           }
           
           if (tile.type === TileType.MONSTER_STATIONARY || tile.type === TileType.MONSTER_PATROL) {
+            const pulsePhase = (Date.now() / 500) % 1
+            const pulseScale = 0.9 + pulsePhase * 0.2
+            
+            let monsterX = x
+            let monsterY = y
+            
+            if (tile.type === TileType.MONSTER_PATROL) {
+              const monsterPos = monsterPositions.get(`monster_${tiles.indexOf(tile)}`)
+              if (monsterPos) {
+                monsterX = monsterPos.x
+                monsterY = monsterPos.y
+              }
+            }
+            
+            ctx.save()
+            ctx.translate(monsterX * TILE_SIZE + TILE_SIZE/2, monsterY * TILE_SIZE + TILE_SIZE/2)
+            ctx.scale(pulseScale, pulseScale)
+            
             ctx.fillStyle = '#FFF'
             ctx.font = '16px Arial'
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
-            ctx.fillText('👾', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+            ctx.fillText('👾', 0, 0)
+            
+            ctx.restore()
           }
           
           if (tile.type === TileType.TELEPORTER) {
@@ -235,7 +323,7 @@ export function LabyrinthCanvas({
       ctx.fillStyle = '#8b6f3f'
       ctx.fillRect(px + 12, py + 4, 8, 3)
     }
-  }, [tiles, playerX, playerY, highlightedTiles, showGrid])
+  }, [tiles, playerX, playerY, highlightedTiles, showGrid, monsterPositions])
   
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!onTileClick) return
