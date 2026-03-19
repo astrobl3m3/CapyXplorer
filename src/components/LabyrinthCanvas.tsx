@@ -45,19 +45,96 @@ export function LabyrinthCanvas({
           }
           
           if (tile.type === TileType.KEY) {
-            ctx.fillStyle = '#000'
-            ctx.font = '16px Arial'
-            ctx.textAlign = 'center'
-            ctx.textBaseline = 'middle'
-            ctx.fillText('🔑', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+            const color = tile.metadata?.color
+            const colorMap: Record<string, string> = {
+              red: '#ff4444',
+              blue: '#4488ff',
+              green: '#44ff44',
+              yellow: '#ffdd44',
+              purple: '#cc44ff'
+            }
+            
+            if (color && colorMap[color]) {
+              ctx.fillStyle = colorMap[color]
+              ctx.beginPath()
+              ctx.arc(x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2, 8, 0, Math.PI * 2)
+              ctx.fill()
+              
+              ctx.fillStyle = '#fff'
+              ctx.font = 'bold 10px Arial'
+              ctx.textAlign = 'center'
+              ctx.textBaseline = 'middle'
+              ctx.fillText('K', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+            } else {
+              ctx.fillStyle = '#000'
+              ctx.font = '16px Arial'
+              ctx.textAlign = 'center'
+              ctx.textBaseline = 'middle'
+              ctx.fillText('🔑', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+            }
           }
           
           if (tile.type === TileType.LOCKED_DOOR) {
-            ctx.fillStyle = '#000'
-            ctx.font = '16px Arial'
+            const color = tile.metadata?.color
+            const colorMap: Record<string, string> = {
+              red: '#ff4444',
+              blue: '#4488ff',
+              green: '#44ff44',
+              yellow: '#ffdd44',
+              purple: '#cc44ff'
+            }
+            
+            if (color && colorMap[color]) {
+              ctx.fillStyle = colorMap[color]
+              ctx.fillRect(x * TILE_SIZE + 4, y * TILE_SIZE + 4, TILE_SIZE - 8, TILE_SIZE - 8)
+              
+              ctx.strokeStyle = '#000'
+              ctx.lineWidth = 2
+              ctx.strokeRect(x * TILE_SIZE + 4, y * TILE_SIZE + 4, TILE_SIZE - 8, TILE_SIZE - 8)
+              
+              ctx.fillStyle = '#000'
+              ctx.beginPath()
+              ctx.arc(x * TILE_SIZE + TILE_SIZE/2 + 4, y * TILE_SIZE + TILE_SIZE/2, 3, 0, Math.PI * 2)
+              ctx.fill()
+            } else {
+              ctx.fillStyle = '#000'
+              ctx.font = '16px Arial'
+              ctx.textAlign = 'center'
+              ctx.textBaseline = 'middle'
+              ctx.fillText('🚪', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+            }
+          }
+          
+          if (tile.type === TileType.ONE_WAY_DOOR) {
+            const direction = tile.metadata?.direction || 'right'
+            ctx.fillStyle = '#FFF'
+            ctx.font = '20px Arial'
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
-            ctx.fillText('🚪', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+            const arrows: Record<string, string> = {
+              up: '↑',
+              down: '↓',
+              left: '←',
+              right: '→'
+            }
+            ctx.fillText(arrows[direction] || '→', x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE/2)
+          }
+          
+          if (tile.type === TileType.PUSH_BLOCK) {
+            ctx.fillStyle = '#6a5a4a'
+            ctx.fillRect(x * TILE_SIZE + 6, y * TILE_SIZE + 6, TILE_SIZE - 12, TILE_SIZE - 12)
+            ctx.strokeStyle = '#3a2a1a'
+            ctx.lineWidth = 2
+            ctx.strokeRect(x * TILE_SIZE + 6, y * TILE_SIZE + 6, TILE_SIZE - 12, TILE_SIZE - 12)
+            
+            ctx.strokeStyle = '#4a3a2a'
+            ctx.lineWidth = 1
+            ctx.beginPath()
+            ctx.moveTo(x * TILE_SIZE + 6, y * TILE_SIZE + TILE_SIZE/2)
+            ctx.lineTo(x * TILE_SIZE + TILE_SIZE - 6, y * TILE_SIZE + TILE_SIZE/2)
+            ctx.moveTo(x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + 6)
+            ctx.lineTo(x * TILE_SIZE + TILE_SIZE/2, y * TILE_SIZE + TILE_SIZE - 6)
+            ctx.stroke()
           }
           
           if (tile.type === TileType.SPIKE) {

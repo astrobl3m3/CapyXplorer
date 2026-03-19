@@ -65,7 +65,22 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
     
     if (tile.type === TileType.LOCKED_DOOR && tile.metadata?.doorId) {
       if (!hasKeys.has(tile.metadata.doorId)) {
-        toast.error('Door is locked! Find the key first.')
+        const color = tile.metadata.color || 'this'
+        toast.error(`${color.charAt(0).toUpperCase() + color.slice(1)} door is locked! Find the matching key first.`)
+        return
+      }
+    }
+    
+    if (tile.type === TileType.ONE_WAY_DOOR && tile.metadata?.direction) {
+      const direction = tile.metadata.direction
+      const validMove = 
+        (direction === 'up' && dy < 0) ||
+        (direction === 'down' && dy > 0) ||
+        (direction === 'left' && dx < 0) ||
+        (direction === 'right' && dx > 0)
+      
+      if (!validMove) {
+        toast.error('One-way door! You can only pass in the arrow direction.')
         return
       }
     }
@@ -83,7 +98,8 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
     
     if (tile.type === TileType.KEY && tile.metadata?.keyId) {
       setHasKeys(prev => new Set([...prev, tile.metadata!.keyId!]))
-      toast.success('Key collected!')
+      const color = tile.metadata.color || ''
+      toast.success(`${color.charAt(0).toUpperCase() + color.slice(1)} key collected!`)
     }
     
     if (tile.type === TileType.TELEPORTER && tile.metadata?.teleportTo) {

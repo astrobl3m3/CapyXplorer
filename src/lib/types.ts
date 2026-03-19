@@ -32,6 +32,7 @@ export interface Tile {
     patrolPath?: { x: number; y: number }[]
     keyId?: string
     doorId?: string
+    color?: 'red' | 'blue' | 'green' | 'yellow' | 'purple'
     teleporterId?: string
     teleportTo?: { x: number; y: number }
     platformPath?: { x: number; y: number }[]

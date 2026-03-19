@@ -296,14 +296,17 @@ export function generateRandomLabyrinth(): Tile[] {
     if (!validationResult.path || validationResult.path.length < 10) return
     
     const pathLength = validationResult.path.length
-    const numKeyDoorPairs = Math.min(2, Math.floor(pathLength / 15))
+    const numKeyDoorPairs = Math.min(3, Math.floor(pathLength / 12))
+    
+    const colors: Array<'red' | 'blue' | 'green' | 'yellow' | 'purple'> = ['red', 'blue', 'green', 'yellow', 'purple']
     
     for (let i = 0; i < numKeyDoorPairs; i++) {
-      const keyId = `key_${i + 1}`
+      const color = colors[i % colors.length]
+      const keyId = `key_${color}`
       
       const segmentSize = Math.floor(pathLength / (numKeyDoorPairs + 1))
-      const doorIndex = segmentSize * (i + 1) + Math.floor(Math.random() * (segmentSize / 2))
-      const keyIndex = Math.max(1, doorIndex - segmentSize + Math.floor(Math.random() * (segmentSize / 2)))
+      const doorIndex = segmentSize * (i + 1) + Math.floor(Math.random() * Math.max(1, segmentSize / 3))
+      const keyIndex = Math.max(1, doorIndex - segmentSize + Math.floor(Math.random() * Math.max(1, segmentSize / 3)))
       
       if (doorIndex < pathLength && keyIndex < doorIndex && keyIndex > 0) {
         const doorPos = validationResult.path[doorIndex]
@@ -324,14 +327,14 @@ export function generateRandomLabyrinth(): Tile[] {
                 type: TileType.LOCKED_DOOR,
                 x: doorPos.x,
                 y: doorPos.y,
-                metadata: { doorId: keyId }
+                metadata: { doorId: keyId, color }
               }
               
               tiles[keyTileIndex] = {
                 type: TileType.KEY,
                 x: keyPos.x,
                 y: keyPos.y,
-                metadata: { keyId }
+                metadata: { keyId, color }
               }
             }
           }
@@ -341,6 +344,87 @@ export function generateRandomLabyrinth(): Tile[] {
   }
   
   addKeyDoorPairs()
+  
+  const addOneWayDoorsAndPushBlocks = () => {
+    if (!validationResult.path || validationResult.path.length < 15) return
+    
+    const pathLength = validationResult.path.length
+    const numOneWayDoors = Math.min(2, Math.floor(pathLength / 20))
+    const numPushBlocks = Math.min(1, Math.floor(pathLength / 25))
+    
+    const directions: Array<'up' | 'down' | 'left' | 'right'> = ['up', 'down', 'left', 'right']
+    
+    for (let i = 0; i < numOneWayDoors; i++) {
+      const position = Math.floor((pathLength / (numOneWayDoors + 1)) * (i + 1))
+      
+      if (position > 0 && position < pathLength - 1) {
+        const tilePos = validationResult.path[position]
+        const prevPos = validationResult.path[position - 1]
+        
+        if (tilePos && prevPos) {
+          const dx = tilePos.x - prevPos.x
+          const dy = tilePos.y - prevPos.y
+          
+          let direction: 'up' | 'down' | 'left' | 'right' = 'right'
+          if (dx > 0) direction = 'right'
+          else if (dx < 0) direction = 'left'
+          else if (dy > 0) direction = 'down'
+          else if (dy < 0) direction = 'up'
+          
+          const tileIndex = tiles.findIndex(t => t.x === tilePos.x && t.y === tilePos.y)
+          
+          if (tileIndex !== -1) {
+            const tile = tiles[tileIndex]
+            
+            if (tile.type === TileType.PATH) {
+              tiles[tileIndex] = {
+                type: TileType.ONE_WAY_DOOR,
+                x: tilePos.x,
+                y: tilePos.y,
+                metadata: { direction }
+              }
+            }
+          }
+        }
+      }
+    }
+    
+    for (let i = 0; i < numPushBlocks; i++) {
+      const blockPosition = Math.floor((pathLength / (numPushBlocks + 2)) * (i + 1.5))
+      
+      if (blockPosition > 0 && blockPosition < pathLength - 5) {
+        const blockPos = validationResult.path[blockPosition]
+        
+        if (blockPos) {
+          const adjacentTiles = [
+            { x: blockPos.x + 1, y: blockPos.y },
+            { x: blockPos.x - 1, y: blockPos.y },
+            { x: blockPos.x, y: blockPos.y + 1 },
+            { x: blockPos.x, y: blockPos.y - 1 },
+          ]
+          
+          for (const adjPos of adjacentTiles) {
+            const adjTileIndex = tiles.findIndex(t => t.x === adjPos.x && t.y === adjPos.y)
+            
+            if (adjTileIndex !== -1) {
+              const adjTile = tiles[adjTileIndex]
+              
+              if (adjTile.type === TileType.PATH && !solutionPath.has(getTileKey(adjPos.x, adjPos.y))) {
+                tiles[adjTileIndex] = {
+                  type: TileType.PUSH_BLOCK,
+                  x: adjPos.x,
+                  y: adjPos.y
+                }
+                break
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  addOneWayDoorsAndPushBlocks()
   
   const remainingSafeTiles = safePathTiles.filter((_, idx) => !usedIndices.has(idx))
   const numPowerUps = Math.min(Math.floor(remainingSafeTiles.length * 0.05), remainingSafeTiles.length)
