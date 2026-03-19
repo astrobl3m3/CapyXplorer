@@ -4,10 +4,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
-import { Flame, Pencil, Trash, Calendar, Target, Play } from '@phosphor-icons/react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Flame, Pencil, Trash, Calendar, Target, Play, Trophy } from '@phosphor-icons/react'
 import { capybaraExplorer } from '@/lib/assets'
-import { Labyrinth } from '@/lib/types'
+import { Labyrinth, RunRecord } from '@/lib/types'
 import { toast } from 'sonner'
+import { ALL_BADGES, calculateUserStats, getAllUnlockedBadges, type Badge as BadgeType } from '@/lib/badges'
+import { BadgeGrid } from '@/components/BadgeDisplay'
 
 interface ProfileViewProps {
   onEditLabyrinth?: (labyrinth: Labyrinth) => void
@@ -19,6 +22,9 @@ export function ProfileView({ onEditLabyrinth }: ProfileViewProps) {
   const [userLabyrinths, setUserLabyrinths] = useState<Labyrinth[]>([])
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [labyrinthToDelete, setLabyrinthToDelete] = useState<Labyrinth | null>(null)
+  const [runs, setRuns] = useKV<RunRecord[]>('runs', [])
+  const [unlockedBadges, setUnlockedBadges] = useState<Set<string>>(new Set())
+  const [currentTab, setCurrentTab] = useState('labyrinths')
   
   useEffect(() => {
     async function loadUser() {
@@ -36,8 +42,19 @@ export function ProfileView({ onEditLabyrinth }: ProfileViewProps) {
     if (user) {
       const userMaps = (labyrinths || []).filter(lab => lab.creatorId === String(user.id))
       setUserLabyrinths(userMaps)
+      
+      const stats = calculateUserStats(
+        runs || [],
+        userMaps.length,
+        userMaps.filter(l => l.published).length,
+        Date.now(),
+        0
+      )
+      
+      const unlocked = getAllUnlockedBadges(stats)
+      setUnlockedBadges(new Set(unlocked.map(b => b.id)))
     }
-  }, [user, labyrinths])
+  }, [user, labyrinths, runs])
   
   const handleDeleteConfirm = () => {
     if (labyrinthToDelete) {
@@ -102,10 +119,23 @@ export function ProfileView({ onEditLabyrinth }: ProfileViewProps) {
           </div>
         </div>
         
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-accent mb-4 drop-shadow-[0_0_10px_rgba(212,164,74,0.4)]">
-            Your Labyrinths ({userLabyrinths.length})
-          </h2>
+        <Tabs value={currentTab} onValueChange={setCurrentTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6 bg-card/90 border border-accent/30 p-1">
+            <TabsTrigger value="labyrinths" className="data-[state=active]:bg-accent data-[state=active]:text-accent-foreground">
+              Your Labyrinths
+            </TabsTrigger>
+            <TabsTrigger value="badges" className="data-[state=active]:bg-accent data-[state=active]:text-accent-foreground flex items-center gap-2">
+              <Trophy size={16} weight="fill" />
+              Badges ({unlockedBadges.size}/{ALL_BADGES.length})
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="labyrinths">
+            <div className="mb-4">
+              <h2 className="text-2xl font-bold text-accent mb-4 drop-shadow-[0_0_10px_rgba(212,164,74,0.4)]">
+                Your Labyrinths ({userLabyrinths.length})
+              </h2>
+            </div>
           
           {userLabyrinths.length === 0 ? (
             <Card className="p-12 text-center border-2 border-accent/30 bg-card/90 backdrop-blur stone-texture">
@@ -169,7 +199,21 @@ export function ProfileView({ onEditLabyrinth }: ProfileViewProps) {
               ))}
             </div>
           )}
-        </div>
+          </TabsContent>
+          
+          <TabsContent value="badges">
+            <div className="mb-4">
+              <h2 className="text-2xl font-bold text-accent mb-4 drop-shadow-[0_0_10px_rgba(212,164,74,0.4)]">
+                Your Badges ({unlockedBadges.size}/{ALL_BADGES.length})
+              </h2>
+              <p className="text-foreground/70 mb-6">
+                Unlock badges by completing challenges and reaching milestones in your cartography journey!
+              </p>
+            </div>
+            
+            <BadgeGrid badges={ALL_BADGES} unlockedBadgeIds={unlockedBadges} />
+          </TabsContent>
+        </Tabs>
       </div>
       
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

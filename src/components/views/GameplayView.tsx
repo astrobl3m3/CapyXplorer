@@ -6,11 +6,15 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { LabyrinthCanvas } from '@/components/LabyrinthCanvas'
 import { Labyrinth, TileType, RunRecord, TILE_COLORS, TILE_LABELS } from '@/lib/types'
 import { getTileAt, getTileKey, formatTime, generateRunId } from '@/lib/labyrinth-utils'
-import { ArrowLeft, Timer, ArrowBendUpLeft, Info, MusicNotes, SpeakerSlash, Sparkle } from '@phosphor-icons/react'
+import { ArrowLeft, Timer, ArrowBendUpLeft, Info, MusicNotes, SpeakerSlash, Sparkle, SpeakerHigh } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { SoundEffects } from '@/lib/sound-effects'
+import { ambientSoundManager, type BiomeType } from '@/lib/ambient-sounds'
+import { calculateUserStats, checkUnlockedBadges, Badge, ALL_BADGES } from '@/lib/badges'
+import { BadgeUnlockNotification } from '@/components/BadgeDisplay'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 interface GameplayViewProps {
   labyrinth: Labyrinth
@@ -38,13 +42,24 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
   const [isMusicPlaying, setIsMusicPlaying] = useState(false)
   const musicLoopRef = useRef<{ start: () => void; stop: () => void } | null>(null)
   const [powerUpParticles, setPowerUpParticles] = useState<Array<{ id: string; x: number; y: number; type: string }>>([])
+  const [isAmbientPlaying, setIsAmbientPlaying] = useState(true)
+  const [currentBiome, setCurrentBiome] = useState<BiomeType>('dungeon')
+  const [unlockedBadges, setUnlockedBadges] = useKV<Badge[]>('unlockedBadges', [])
+  const [newlyUnlockedBadge, setNewlyUnlockedBadge] = useState<Badge | null>(null)
+  const [createdLabyrinths, setCreatedLabyrinths] = useKV<number>('createdLabyrinthsCount', 0)
+  const [publishedLabyrinths, setPublishedLabyrinths] = useKV<number>('publishedLabyrinthsCount', 0)
   
   useEffect(() => {
     musicLoopRef.current = SoundEffects.createBackgroundMusicLoop()
+    ambientSoundManager.setBiome(currentBiome)
+    ambientSoundManager.start()
+    setIsAmbientPlaying(true)
+    
     return () => {
       if (musicLoopRef.current) {
         musicLoopRef.current.stop()
       }
+      ambientSoundManager.stop()
     }
   }, [])
   
@@ -237,7 +252,29 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
         createdAt: Date.now(),
       }
       
-      setRuns((currentRuns) => [...(currentRuns || []), runRecord])
+      setRuns((currentRuns) => {
+        const updatedRuns = [...(currentRuns || []), runRecord]
+        
+        if (completed && user) {
+          const stats = calculateUserStats(
+            updatedRuns,
+            createdLabyrinths || 0,
+            publishedLabyrinths || 0,
+            Date.now(),
+            0
+          )
+          
+          const newBadges = checkUnlockedBadges(stats, unlockedBadges || [])
+          
+          if (newBadges.length > 0) {
+            setUnlockedBadges((current) => [...(current || []), ...newBadges])
+            setNewlyUnlockedBadge(newBadges[0])
+            setTimeout(() => setNewlyUnlockedBadge(null), 5000)
+          }
+        }
+        
+        return updatedRuns
+      })
       
       if (completed) {
         toast.success('Labyrinth completed!', {
@@ -387,6 +424,52 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
                       </>
                     )}
                   </Button>
+                  
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      const newState = !isAmbientPlaying
+                      setIsAmbientPlaying(newState)
+                      if (newState) {
+                        ambientSoundManager.start()
+                      } else {
+                        ambientSoundManager.stop()
+                      }
+                    }}
+                    className="w-full mt-2 flex items-center justify-center gap-2 hover:bg-accent/10"
+                  >
+                    {isAmbientPlaying ? (
+                      <>
+                        <SpeakerHigh size={16} weight="fill" className="text-accent" />
+                        <span className="text-xs">Ambient On</span>
+                      </>
+                    ) : (
+                      <>
+                        <SpeakerSlash size={16} weight="fill" className="text-muted-foreground" />
+                        <span className="text-xs">Ambient Off</span>
+                      </>
+                    )}
+                  </Button>
+                  
+                  <div className="mt-2 space-y-1">
+                    <div className="text-xs text-muted-foreground">Biome Sound</div>
+                    <Select value={currentBiome} onValueChange={(value: BiomeType) => {
+                      setCurrentBiome(value)
+                      ambientSoundManager.setBiome(value)
+                    }}>
+                      <SelectTrigger className="w-full h-8 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dungeon">🏰 Dungeon</SelectItem>
+                        <SelectItem value="ice">❄️ Ice Cave</SelectItem>
+                        <SelectItem value="fire">🔥 Lava Cavern</SelectItem>
+                        <SelectItem value="forest">🌲 Forest</SelectItem>
+                        <SelectItem value="underwater">🌊 Underwater</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
               
@@ -539,6 +622,15 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
           </DialogContent>
         </Dialog>
       </div>
+      
+      <AnimatePresence>
+        {newlyUnlockedBadge && (
+          <BadgeUnlockNotification
+            badge={newlyUnlockedBadge}
+            onClose={() => setNewlyUnlockedBadge(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
