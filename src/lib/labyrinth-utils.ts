@@ -196,61 +196,112 @@ export function generateRandomLabyrinth(): Tile[] {
     }
   }
   
-  const startX = Math.floor(Math.random() * (GRID_SIZE / 2 - 2)) * 2 + 1
-  const startY = Math.floor(Math.random() * (GRID_SIZE / 2 - 2)) * 2 + 1
+  const startX = 1 + Math.floor(Math.random() * 3) * 2
+  const startY = 1 + Math.floor(Math.random() * 3) * 2
   carvePath(startX, startY)
   
   for (let y = 0; y < GRID_SIZE; y++) {
     for (let x = 0; x < GRID_SIZE; x++) {
       const index = y * GRID_SIZE + x
-      tiles[index] = {
-        type: maze[y][x] === 'wall' ? TileType.WALL : TileType.PATH,
-        x,
-        y
+      
+      if (x === 0 || x === GRID_SIZE - 1 || y === 0 || y === GRID_SIZE - 1) {
+        tiles[index] = { type: TileType.WALL, x, y }
+      } else {
+        tiles[index] = {
+          type: maze[y][x] === 'wall' ? TileType.WALL : TileType.PATH,
+          x,
+          y
+        }
       }
     }
   }
   
   const pathTiles = tiles.filter(t => t.type === TileType.PATH)
   
-  if (pathTiles.length > 0) {
-    const startIndex = Math.floor(Math.random() * Math.min(20, pathTiles.length))
-    const startTile = pathTiles[startIndex]
+  if (pathTiles.length === 0) {
+    return tiles
+  }
+  
+  const cornerRegions = {
+    topLeft: pathTiles.filter(t => t.x < GRID_SIZE / 3 && t.y < GRID_SIZE / 3),
+    topRight: pathTiles.filter(t => t.x > (GRID_SIZE * 2) / 3 && t.y < GRID_SIZE / 3),
+    bottomLeft: pathTiles.filter(t => t.x < GRID_SIZE / 3 && t.y > (GRID_SIZE * 2) / 3),
+    bottomRight: pathTiles.filter(t => t.x > (GRID_SIZE * 2) / 3 && t.y > (GRID_SIZE * 2) / 3),
+  }
+  
+  let startTile: Tile | undefined
+  let exitTile: Tile | undefined
+  
+  const regions = Object.values(cornerRegions).filter(r => r.length > 0)
+  if (regions.length >= 2) {
+    const startRegion = regions[Math.floor(Math.random() * regions.length)]
+    startTile = startRegion[Math.floor(Math.random() * startRegion.length)]
+    
+    const exitRegion = regions.filter(r => r !== startRegion)[Math.floor(Math.random() * (regions.length - 1))]
+    exitTile = exitRegion[Math.floor(Math.random() * exitRegion.length)]
+  } else {
+    startTile = pathTiles[0]
+    exitTile = pathTiles[pathTiles.length - 1]
+  }
+  
+  if (startTile) {
     const tileIndex = tiles.findIndex(t => t.x === startTile.x && t.y === startTile.y)
     tiles[tileIndex] = { type: TileType.START, x: startTile.x, y: startTile.y }
-    
-    let exitTile = pathTiles[pathTiles.length - 1 - Math.floor(Math.random() * Math.min(20, pathTiles.length))]
-    if (exitTile.x === startTile.x && exitTile.y === startTile.y) {
-      exitTile = pathTiles[Math.floor(pathTiles.length / 2)]
-    }
+  }
+  
+  if (exitTile && startTile && !(exitTile.x === startTile.x && exitTile.y === startTile.y)) {
     const exitIndex = tiles.findIndex(t => t.x === exitTile.x && t.y === exitTile.y)
     tiles[exitIndex] = { type: TileType.EXIT, x: exitTile.x, y: exitTile.y }
-    
-    const availablePathTiles = pathTiles.filter(t => 
-      (t.x !== startTile.x || t.y !== startTile.y) && 
-      (t.x !== exitTile.x || t.y !== exitTile.y)
-    )
-    
-    const numTraps = Math.floor(availablePathTiles.length * 0.05)
-    const trapTypes = [TileType.SPIKE, TileType.ICE, TileType.CRUMBLE]
-    for (let i = 0; i < numTraps && i < availablePathTiles.length; i++) {
-      const randomPath = availablePathTiles[Math.floor(Math.random() * availablePathTiles.length)]
-      const trapType = trapTypes[Math.floor(Math.random() * trapTypes.length)]
-      const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
-      if (idx !== -1) {
-        tiles[idx] = { type: trapType, x: randomPath.x, y: randomPath.y }
+  }
+  
+  const validationResult = validateLabyrinthSolvability(tiles)
+  
+  if (!validationResult.isSolvable || !validationResult.path) {
+    return tiles
+  }
+  
+  const solutionPath = new Set(validationResult.path.map(p => getTileKey(p.x, p.y)))
+  
+  const safePathTiles = pathTiles.filter(t => {
+    const key = getTileKey(t.x, t.y)
+    return !solutionPath.has(key) &&
+           t.type === TileType.PATH &&
+           (!startTile || t.x !== startTile.x || t.y !== startTile.y) &&
+           (!exitTile || t.x !== exitTile.x || t.y !== exitTile.y)
+  })
+  
+  const numTraps = Math.min(Math.floor(safePathTiles.length * 0.08), safePathTiles.length)
+  const trapTypes = [TileType.SPIKE, TileType.ICE, TileType.CRUMBLE]
+  
+  const usedIndices = new Set<number>()
+  for (let i = 0; i < numTraps; i++) {
+    let attempts = 0
+    while (attempts < 20) {
+      const randomIndex = Math.floor(Math.random() * safePathTiles.length)
+      if (!usedIndices.has(randomIndex)) {
+        usedIndices.add(randomIndex)
+        const randomPath = safePathTiles[randomIndex]
+        const trapType = trapTypes[Math.floor(Math.random() * trapTypes.length)]
+        const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
+        if (idx !== -1) {
+          tiles[idx] = { type: trapType, x: randomPath.x, y: randomPath.y }
+        }
+        break
       }
+      attempts++
     }
-    
-    const numPowerUps = Math.floor(availablePathTiles.length * 0.03)
-    const powerUpTypes = [TileType.SPEED_BOOST, TileType.SHIELD, TileType.CHECKPOINT]
-    for (let i = 0; i < numPowerUps; i++) {
-      const randomPath = availablePathTiles[Math.floor(Math.random() * availablePathTiles.length)]
-      const powerUpType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)]
-      const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
-      if (idx !== -1 && tiles[idx].type === TileType.PATH) {
-        tiles[idx] = { type: powerUpType, x: randomPath.x, y: randomPath.y }
-      }
+  }
+  
+  const remainingSafeTiles = safePathTiles.filter((_, idx) => !usedIndices.has(idx))
+  const numPowerUps = Math.min(Math.floor(remainingSafeTiles.length * 0.05), remainingSafeTiles.length)
+  const powerUpTypes = [TileType.SPEED_BOOST, TileType.SHIELD, TileType.CHECKPOINT]
+  
+  for (let i = 0; i < numPowerUps && i < remainingSafeTiles.length; i++) {
+    const randomPath = remainingSafeTiles[Math.floor(Math.random() * remainingSafeTiles.length)]
+    const powerUpType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)]
+    const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
+    if (idx !== -1 && tiles[idx].type === TileType.PATH) {
+      tiles[idx] = { type: powerUpType, x: randomPath.x, y: randomPath.y }
     }
   }
   

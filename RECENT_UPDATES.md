@@ -12,10 +12,12 @@
 **Location**: Creator Studio - "Random Map" button
 **How it works**:
 - Uses recursive backtracking algorithm to generate maze paths
-- Places Start and Exit tiles automatically
-- Adds random traps (spikes, ice, crumble floors) ~5% of paths
-- Adds power-ups (speed boost, shield, checkpoint) ~3% of paths
-- Guarantees solvability
+- **Enforces solid border walls** to prevent boundary issues
+- **Places Start and Exit in opposite corners** for optimal gameplay distance
+- **Validates solvability** before placing any obstacles
+- **Only places traps on non-critical paths** (not on solution path) ~8% of safe paths
+- Adds power-ups (speed boost, shield, checkpoint) ~5% of safe paths
+- **Guarantees valid, playable maps** with proper game dynamics
 - Fully customizable after generation
 
 **Usage**: Click "Random Map" in Creator Studio → Customize → Publish
@@ -50,11 +52,15 @@
 ```typescript
 generateRandomLabyrinth(): Tile[]
 ```
-- Creates 32×32 grid
+- Creates 32×32 grid with solid border walls
 - Carves paths using recursive backtracker (ensures connectivity)
-- Places Start near beginning, Exit near end
-- Sprinkles traps and power-ups randomly on paths
-- Returns complete tile array ready for editing
+- Places Start and Exit in opposite corners (maximizes gameplay distance)
+- Validates solvability using BFS pathfinding
+- Identifies critical solution path vs. optional side paths
+- Places traps ONLY on non-critical paths (never blocks solution)
+- Sprinkles power-ups on safe paths
+- Returns complete, validated tile array ready for editing
+- Guarantees functional gameplay with proper dynamics
 
 ### Edit Mode
 - Creator Studio now accepts optional `editingLabyrinth` prop
