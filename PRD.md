@@ -34,11 +34,11 @@ This is a full-featured game platform with multiple modes (creator/player), comp
 - **Success criteria**: Smooth movement, accurate tracking of metrics, clear win/loss states
 
 ### Labyrinth Validation System
-- **Functionality**: Pathfinding algorithm ensures mazes are solvable before publishing
+- **Functionality**: Pathfinding algorithm ensures mazes are solvable before publishing, accounting for key/door mechanics
 - **Purpose**: Guarantee quality user experience - no unsolvable labyrinths
 - **Trigger**: Creator clicks "Validate" or "Publish"
-- **Progression**: Run BFS/A* from start to exit → Check reachability → Account for keys/doors → Display result → Block publish if unsolvable
-- **Success criteria**: Only solvable labyrinths can be published; clear feedback on validation failure
+- **Progression**: Run BFS/A* from start to exit → Check reachability with state tracking for collected keys → Account for locked doors blocking paths → Display result → Block publish if unsolvable
+- **Success criteria**: Only solvable labyrinths can be published; validation correctly handles key/door puzzles; clear feedback on validation failure
 
 ### Discovery & Browse System
 - **Functionality**: Searchable, filterable gallery of published labyrinths
@@ -61,7 +61,19 @@ This is a full-featured game platform with multiple modes (creator/player), comp
 - **Progression**: Start timer → Track each tile visit → Increment step-backs on revisits → Stop timer at exit → Display stats
 - **Success criteria**: Accurate millisecond timing, correct step-back counting, persistent across runs
 
-### Profile & Analytics
+### Random Map Generation
+- **Functionality**: AI-powered labyrinth generation with puzzle elements including key/door mechanics
+- **Purpose**: Provide creators with functional starting templates to customize
+- **Trigger**: Creator clicks "Generate Random Map" in Creator Studio
+- **Progression**: Click generate → LLM creates maze using recursive backtracking → Places start/exit in distant corners → Adds 1-2 key/door pairs along solution path → Adds traps (spikes, ice, crumble floors) → Adds power-ups (speed boost, shield, checkpoint) → Validates solvability → Loads into editor
+- **Success criteria**: Generated maps are always solvable, include puzzle elements (keys/doors), have appropriate difficulty balance, and are immediately playable
+
+### Key & Door Puzzle Mechanics
+- **Functionality**: Locked doors block paths until corresponding keys are collected
+- **Purpose**: Add strategic puzzle elements requiring exploration and path planning
+- **Trigger**: Player encounters locked door or key tile during gameplay
+- **Progression**: Player navigates to key → Steps on key tile → Key added to inventory → Player can now pass through matching locked door → Door opens automatically when approached with correct key
+- **Success criteria**: Keys persist in inventory, doors only open with matching keys, visual feedback shows collected keys, validation accounts for key/door dependencies in pathfinding
 - **Functionality**: User profile with created labyrinths, best runs, and stats
 - **Purpose**: Showcase achievements and foster creator/player identity
 - **Trigger**: Click username or "My Profile"

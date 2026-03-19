@@ -63,6 +63,13 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
     const tile = getTileAt(labyrinth.tiles, newX, newY)
     if (!tile || tile.type === TileType.WALL) return
     
+    if (tile.type === TileType.LOCKED_DOOR && tile.metadata?.doorId) {
+      if (!hasKeys.has(tile.metadata.doorId)) {
+        toast.error('Door is locked! Find the key first.')
+        return
+      }
+    }
+    
     const tileKey = getTileKey(newX, newY)
     const wasVisited = visitedTiles.has(tileKey)
     
@@ -222,6 +229,19 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
                   <span className="text-destructive">{stepBacks}</span>
                 </div>
               </div>
+              
+              {hasKeys.size > 0 && (
+                <div className="pt-4 border-t border-accent/30">
+                  <div className="text-sm text-muted-foreground mb-2">Keys Collected</div>
+                  <div className="flex flex-wrap gap-2">
+                    {Array.from(hasKeys).map((keyId) => (
+                      <div key={keyId} className="text-lg bg-accent/20 px-3 py-1 rounded border border-accent/40">
+                        🔑
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               
               {(speedBoostActive || shieldActive || timeFreezeActive) && (
                 <div className="pt-4 border-t border-accent/30">

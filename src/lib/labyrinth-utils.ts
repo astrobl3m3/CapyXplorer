@@ -292,6 +292,56 @@ export function generateRandomLabyrinth(): Tile[] {
     }
   }
   
+  const addKeyDoorPairs = () => {
+    if (!validationResult.path || validationResult.path.length < 10) return
+    
+    const pathLength = validationResult.path.length
+    const numKeyDoorPairs = Math.min(2, Math.floor(pathLength / 15))
+    
+    for (let i = 0; i < numKeyDoorPairs; i++) {
+      const keyId = `key_${i + 1}`
+      
+      const segmentSize = Math.floor(pathLength / (numKeyDoorPairs + 1))
+      const doorIndex = segmentSize * (i + 1) + Math.floor(Math.random() * (segmentSize / 2))
+      const keyIndex = Math.max(1, doorIndex - segmentSize + Math.floor(Math.random() * (segmentSize / 2)))
+      
+      if (doorIndex < pathLength && keyIndex < doorIndex && keyIndex > 0) {
+        const doorPos = validationResult.path[doorIndex]
+        const keyPos = validationResult.path[keyIndex]
+        
+        if (doorPos && keyPos) {
+          const doorTileIndex = tiles.findIndex(t => t.x === doorPos.x && t.y === doorPos.y)
+          const keyTileIndex = tiles.findIndex(t => t.x === keyPos.x && t.y === keyPos.y)
+          
+          if (doorTileIndex !== -1 && keyTileIndex !== -1) {
+            const doorTile = tiles[doorTileIndex]
+            const keyTile = tiles[keyTileIndex]
+            
+            if (doorTile.type !== TileType.START && doorTile.type !== TileType.EXIT &&
+                keyTile.type !== TileType.START && keyTile.type !== TileType.EXIT) {
+              
+              tiles[doorTileIndex] = {
+                type: TileType.LOCKED_DOOR,
+                x: doorPos.x,
+                y: doorPos.y,
+                metadata: { doorId: keyId }
+              }
+              
+              tiles[keyTileIndex] = {
+                type: TileType.KEY,
+                x: keyPos.x,
+                y: keyPos.y,
+                metadata: { keyId }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  addKeyDoorPairs()
+  
   const remainingSafeTiles = safePathTiles.filter((_, idx) => !usedIndices.has(idx))
   const numPowerUps = Math.min(Math.floor(remainingSafeTiles.length * 0.05), remainingSafeTiles.length)
   const powerUpTypes = [TileType.SPEED_BOOST, TileType.SHIELD, TileType.CHECKPOINT]
