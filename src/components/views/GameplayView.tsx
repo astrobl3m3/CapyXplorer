@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { LabyrinthCanvas } from '@/components/LabyrinthCanvas'
-import { Labyrinth, TileType, RunRecord } from '@/lib/types'
+import { Labyrinth, TileType, RunRecord, TILE_COLORS, TILE_LABELS } from '@/lib/types'
 import { getTileAt, getTileKey, formatTime, generateRunId } from '@/lib/labyrinth-utils'
-import { ArrowLeft, Timer, ArrowBendUpLeft } from '@phosphor-icons/react'
+import { ArrowLeft, Timer, ArrowBendUpLeft, Info } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 
 interface GameplayViewProps {
   labyrinth: Labyrinth
@@ -31,6 +32,7 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
   const [shieldActive, setShieldActive] = useState(false)
   const [timeFreezeActive, setTimeFreezeActive] = useState(false)
   const [lastCheckpoint, setLastCheckpoint] = useState<{ x: number; y: number } | null>(null)
+  const [showLegend, setShowLegend] = useState(true)
   
   useEffect(() => {
     const startTile = labyrinth.tiles.find(t => t.type === TileType.START)
@@ -291,6 +293,52 @@ export function GameplayView({ labyrinth, onBack }: GameplayViewProps) {
                   <div>→ D - Move Right</div>
                 </div>
               </div>
+              
+              <Collapsible open={showLegend} onOpenChange={setShowLegend} className="pt-4 border-t border-accent/30">
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" size="sm" className="w-full flex items-center justify-between p-2 hover:bg-accent/10">
+                    <span className="text-sm text-muted-foreground flex items-center gap-2">
+                      <Info size={16} weight="fill" className="text-accent" />
+                      Map Legend
+                    </span>
+                    <span className="text-xs text-muted-foreground">{showLegend ? '▼' : '▶'}</span>
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-2 space-y-1">
+                  {(() => {
+                    const tilesInMap = new Set(labyrinth.tiles.map(t => t.type))
+                    const relevantTypes = [
+                      TileType.START,
+                      TileType.EXIT,
+                      TileType.WALL,
+                      TileType.KEY,
+                      TileType.LOCKED_DOOR,
+                      TileType.ONE_WAY_DOOR,
+                      TileType.PUSH_BLOCK,
+                      TileType.TELEPORTER,
+                      TileType.SPIKE,
+                      TileType.ICE,
+                      TileType.CRUMBLE,
+                      TileType.MONSTER_STATIONARY,
+                      TileType.MONSTER_PATROL,
+                      TileType.SPEED_BOOST,
+                      TileType.SHIELD,
+                      TileType.TIME_FREEZE,
+                      TileType.CHECKPOINT,
+                    ].filter(type => tilesInMap.has(type))
+                    
+                    return relevantTypes.map(type => (
+                      <div key={type} className="flex items-center gap-2 text-xs text-foreground/70 py-0.5">
+                        <div 
+                          className="w-4 h-4 rounded border border-foreground/20 flex-shrink-0" 
+                          style={{ backgroundColor: TILE_COLORS[type] }}
+                        />
+                        <span>{TILE_LABELS[type]}</span>
+                      </div>
+                    ))
+                  })()}
+                </CollapsibleContent>
+              </Collapsible>
             </Card>
           </div>
           

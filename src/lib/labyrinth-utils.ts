@@ -430,14 +430,148 @@ export function generateRandomLabyrinth(): Tile[] {
   const numPowerUps = Math.min(Math.floor(remainingSafeTiles.length * 0.05), remainingSafeTiles.length)
   const powerUpTypes = [TileType.SPEED_BOOST, TileType.SHIELD, TileType.CHECKPOINT]
   
+  const powerUpUsedIndices = new Set<number>()
   for (let i = 0; i < numPowerUps && i < remainingSafeTiles.length; i++) {
-    const randomPath = remainingSafeTiles[Math.floor(Math.random() * remainingSafeTiles.length)]
-    const powerUpType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)]
-    const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
-    if (idx !== -1 && tiles[idx].type === TileType.PATH) {
-      tiles[idx] = { type: powerUpType, x: randomPath.x, y: randomPath.y }
+    let attempts = 0
+    while (attempts < 20) {
+      const randomIndex = Math.floor(Math.random() * remainingSafeTiles.length)
+      if (!powerUpUsedIndices.has(randomIndex)) {
+        powerUpUsedIndices.add(randomIndex)
+        const randomPath = remainingSafeTiles[randomIndex]
+        const powerUpType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)]
+        const idx = tiles.findIndex(t => t.x === randomPath.x && t.y === randomPath.y)
+        if (idx !== -1 && tiles[idx].type === TileType.PATH) {
+          tiles[idx] = { type: powerUpType, x: randomPath.x, y: randomPath.y }
+        }
+        break
+      }
+      attempts++
     }
   }
+  
+  const addMonsters = () => {
+    const availableTiles = safePathTiles.filter(t => {
+      const idx = tiles.findIndex(tile => tile.x === t.x && tile.y === t.y)
+      return idx !== -1 && tiles[idx].type === TileType.PATH
+    })
+    
+    const numMonsters = Math.min(Math.floor(availableTiles.length * 0.03), 5)
+    
+    for (let i = 0; i < numMonsters; i++) {
+      if (availableTiles.length === 0) break
+      
+      const randomIndex = Math.floor(Math.random() * availableTiles.length)
+      const monsterTile = availableTiles[randomIndex]
+      availableTiles.splice(randomIndex, 1)
+      
+      const monsterType = Math.random() > 0.5 ? TileType.MONSTER_STATIONARY : TileType.MONSTER_PATROL
+      
+      const idx = tiles.findIndex(t => t.x === monsterTile.x && t.y === monsterTile.y)
+      if (idx !== -1) {
+        if (monsterType === TileType.MONSTER_PATROL) {
+          const patrolPath: { x: number; y: number }[] = [{ x: monsterTile.x, y: monsterTile.y }]
+          
+          const directions = [
+            { dx: 1, dy: 0 },
+            { dx: -1, dy: 0 },
+            { dx: 0, dy: 1 },
+            { dx: 0, dy: -1 },
+          ]
+          
+          let currentX = monsterTile.x
+          let currentY = monsterTile.y
+          const patrolLength = 3 + Math.floor(Math.random() * 3)
+          
+          for (let j = 0; j < patrolLength; j++) {
+            const shuffledDirs = directions.sort(() => Math.random() - 0.5)
+            
+            for (const dir of shuffledDirs) {
+              const nextX = currentX + dir.dx
+              const nextY = currentY + dir.dy
+              const nextTile = getTileAt(tiles, nextX, nextY)
+              
+              if (nextTile && (nextTile.type === TileType.PATH || nextTile.type === TileType.ICE)) {
+                patrolPath.push({ x: nextX, y: nextY })
+                currentX = nextX
+                currentY = nextY
+                break
+              }
+            }
+          }
+          
+          tiles[idx] = {
+            type: TileType.MONSTER_PATROL,
+            x: monsterTile.x,
+            y: monsterTile.y,
+            metadata: { patrolPath }
+          }
+        } else {
+          tiles[idx] = {
+            type: TileType.MONSTER_STATIONARY,
+            x: monsterTile.x,
+            y: monsterTile.y
+          }
+        }
+      }
+    }
+  }
+  
+  addMonsters()
+  
+  const addTeleporters = () => {
+    const availableTiles = pathTiles.filter(t => {
+      const idx = tiles.findIndex(tile => tile.x === t.x && tile.y === t.y)
+      return idx !== -1 && tiles[idx].type === TileType.PATH && !solutionPath.has(getTileKey(t.x, t.y))
+    })
+    
+    if (availableTiles.length < 2) return
+    
+    const numPairs = Math.min(Math.floor(availableTiles.length / 20), 2)
+    
+    for (let i = 0; i < numPairs; i++) {
+      if (availableTiles.length < 2) break
+      
+      const randomIndex1 = Math.floor(Math.random() * availableTiles.length)
+      const teleporter1 = availableTiles[randomIndex1]
+      availableTiles.splice(randomIndex1, 1)
+      
+      const randomIndex2 = Math.floor(Math.random() * availableTiles.length)
+      const teleporter2 = availableTiles[randomIndex2]
+      availableTiles.splice(randomIndex2, 1)
+      
+      const distance = Math.abs(teleporter1.x - teleporter2.x) + Math.abs(teleporter1.y - teleporter2.y)
+      if (distance < 10) continue
+      
+      const teleporterId = `teleporter_${i}`
+      
+      const idx1 = tiles.findIndex(t => t.x === teleporter1.x && t.y === teleporter1.y)
+      const idx2 = tiles.findIndex(t => t.x === teleporter2.x && t.y === teleporter2.y)
+      
+      if (idx1 !== -1 && idx2 !== -1) {
+        tiles[idx1] = {
+          type: TileType.TELEPORTER,
+          x: teleporter1.x,
+          y: teleporter1.y,
+          metadata: {
+            teleporterId,
+            teleportTo: { x: teleporter2.x, y: teleporter2.y }
+          }
+        }
+        
+        tiles[idx2] = {
+          type: TileType.TELEPORTER,
+          x: teleporter2.x,
+          y: teleporter2.y,
+          metadata: {
+            teleporterId,
+            teleportTo: { x: teleporter1.x, y: teleporter1.y }
+          }
+        }
+      }
+    }
+  }
+  
+  addTeleporters()
   
   return tiles
 }
