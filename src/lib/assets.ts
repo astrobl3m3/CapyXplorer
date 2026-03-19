@@ -1,3 +1,3 @@
-import capybaraExplorer from '@/assets/images/capybara-explorer.svg'
+import capybaraExplorer from '@/assets/images/capybara-explorer.png'
 
 export { capybaraExplorer }
